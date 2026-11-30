@@ -47,12 +47,6 @@ Dynamic Island replaces Samsung's Now Bar capsule in the status bar with a pill 
 
 These pictures are drawn by the app's own drawing code on a mock phone in the test environment (see `scripts/readme_images.py`); they are not photos of a device, and the app icons are made of plain shapes.
 
-## New in 0.1.14
-
-This stable release brings optional **iMotion**: one expanded activity, coordinated blur and motion, sideways activity switching, and swipe-up hiding with pull-down restoration near the camera hole. It also includes ranked settings search, one-at-a-time feature recommendations, optional expanding-beam flashlight controls, smoother sleep/AOD transitions and notification-card reuse fixes. Existing animations and Classic material remain the defaults; Frosted material is an opt-in experiment. All six languages are supported.
-
-[Release notes](docs/release-notes/0.1.14.md)
-
 ## Features
 
 - **Live notifications as cards:** Every System UI ongoing activity gets a compact pill and an expanded card: header, chronometer, description, plain / segmented / indeterminate progress, icon or text buttons, custom chip views, work profile badge. Calls, cast, screen recording, timers and a music player (seek bar, art-tinted glow, waveform, output route) are included.
@@ -81,6 +75,9 @@ This stable release brings optional **iMotion**: one expanded activity, coordina
 - **Takes over cleanly.** Samsung's own ongoing-activity chip, its animations and the status bar icons and clock under the pill are faded out or kept hidden, and the island puts the same information in one place. Duplicates of the same notification (for example the LiveBridge app's copies) are not shown twice.
 - **Looks like it belongs.** Frosted glass behind the cards (Samsung's blur), colours taken from the app icon or the album art, white-glyph avatars swapped for the app icon on a dark disc so they stay readable, work profile badges, the system font, and haptic ticks when it opens, closes and when you press a button (can be switched off).
 - **Motion.** Every movement is a spring with its own feel: the pill drops in and bounces once, squashes and stretches when it changes size, pours into its cards and swells back, and cards leave by being drawn back up. Between pill and card a liquid bridge thins like an hourglass, pinches off and snaps back with a small wobble, and merges again when they meet. Pressing a button gives a press effect on that card only.
+- **Landscape and games.** **Behavior → Show in landscape and in games** offers Hide (default), Show at the top, or Show at the camera on the side. At a side camera the pill lies along the edge with its icons and short values upright, and open cards come out upright right beside the camera, past the pills there.
+- **Foldables.** **Island position and size → Foldable screens** keeps a separate position and camera calibration for the inner screen.
+- **Animation speed.** **Appearance → Animation speed** plays every island movement at 50 to 200 percent of its designed speed, and the preview above replays at the new speed. Sound bars and the flashlight slider under your finger keep their own pace.
 
 ### Live notifications (Samsung ongoing activities)
 
@@ -92,7 +89,7 @@ This stable release brings optional **iMotion**: one expanded activity, coordina
 
 ### Ordinary notifications as cards
 
-- **Messages and banners** open as an island card (sender, message, app icon or avatar, the notification's own buttons, tap to open) instead of the heads-up banner. Calls, alarms and full-screen notifications keep the stock banner. Only a notification the system would have shown as a banner becomes a card, so an app whose pop-up or sound is off in the phone's notification settings gets none unless **Banners and silent notifications** is chosen. The notification itself stays in the shade and keeps its sound.
+- **Messages and banners** open as an island card (sender, message, app icon or avatar, the notification's own buttons, tap to open) instead of the heads-up banner. Calls, alarms and full-screen notifications keep the stock banner. Only a notification the system would have shown as a banner becomes a card, so an app whose pop-up or sound is off in the phone's notification settings gets none unless **All notifications, silent ones too** is chosen. The notification itself stays in the shade and keeps its sound.
 - **Verification codes:** a text with a code opens a card with the code, a Copy button and optionally copies it at once (marked sensitive so the clipboard preview hides it). Detection scores trigger words and their distance to the code and rejects phone numbers, prices, order numbers and adverts; a code that arrives twice (re-posted, or mirrored by another app) shows one card.
 - **Downloads, file copies, uploads and app updates:** progress cards with the bar and the buttons of the notification, also for apps that never opted in to One UI's live notifications. Progress written only as text ("Downloading 73 %", "12.4 MB / 40 MB") is understood too. The original row in the shade can be hidden while its card is shown.
 - **Voice-chat and VoIP calls** (KakaoTalk voice call, Discord voice and similar) get the call card with the running time and an end button.
@@ -108,13 +105,6 @@ This stable release brings optional **iMotion**: one expanded activity, coordina
   - **Wearables and earbuds:** Galaxy Ring, Watch and Buds connection and disconnection (repeats are held back by a cooldown), fully charged, and low-battery percentages.
   - **Device connection:** the name of the Bluetooth or accessory device that just connected.
   - A list of mail, chat, social and news apps that never make a card.
-- The **English rules** are written for this project from how English-language apps word their notifications; no LiveBridge file is copied. They cover:
-  - **Food delivery:** DoorDash, Uber Eats, Grubhub, Postmates, Instacart, Domino's, Pizza Hut, Starbucks, Chipotle, Deliveroo, Just Eat, Wolt, Glovo and others (order placed, preparing, on the way, arriving, delivered).
-  - **Parcels:** Amazon, UPS, FedEx, USPS, DHL, Royal Mail, Shop, Evri, Canada Post, Australia Post and others (label created, in transit, at the local facility, out for delivery, delivered).
-  - **Ride hailing:** Uber, Lyft, Bolt, Grab, Ola, DiDi, FREE NOW, Cabify, inDrive (finding a driver, driver assigned, on the way, arrived, trip complete).
-  - **Navigation:** Google Maps, Waze, Citymapper, HERE, TomTom, MapQuest and others (turns with the distance in miles, feet or kilometres, getting off, arrival).
-  - **Accessories:** connection, disconnection, fully charged and low-battery percentages for Pixel Buds, Fitbit, Garmin, Galaxy Wearable and other accessory apps.
-  - Chat, mail, social, video and news apps are left out. Stage names follow the phone's language: English on English phones, Korean on Korean ones.
 - The **English rules** are written for this project from how English-language apps word their notifications; no LiveBridge file is copied. They cover:
   - **Food delivery:** DoorDash, Uber Eats, Grubhub, Postmates, Instacart, Domino's, Pizza Hut, Starbucks, Chipotle, Deliveroo, Just Eat, Wolt, Glovo and others (order placed, preparing, on the way, arriving, delivered).
   - **Parcels:** Amazon, UPS, FedEx, USPS, DHL, Royal Mail, Shop, Evri, Canada Post, Australia Post and others (label created, in transit, at the local facility, out for delivery, delivered).
@@ -141,6 +131,7 @@ This stable release brings optional **iMotion**: one expanded activity, coordina
 - **Camera, microphone and location in use:** which app uses which sensor; a tap opens that app's permission page. (Location is off by default because navigation and weather apps use it all day.)
 - **Quick-setting feedback:** Do Not Disturb, airplane mode, power saving, hotspot and auto-rotate being switched on or off.
 - **Flashlight brightness:** While the torch is on, tapping the island opens a card with a big iOS style slider for its brightness levels (5 on Galaxy phones, read from the camera) and a turn-off button. On a phone whose torch has a single level the card has no slider, only the state and the turn-off button (the *Flashlight card* switch can be turned off to get the plain "flashlight on" popup instead).
+- **Charging states and unlock icons:** The charging pill shows a shield while Samsung's battery protection holds the charge and arrows while the phone runs on pass-through power, and the ring can show the battery level instead of the bolt. The unlock notice shows an icon with the method, or icons only.
 - Every group can be switched off separately.
 
 ### Settings app
@@ -149,7 +140,7 @@ This stable release brings optional **iMotion**: one expanded activity, coordina
 - **Low-performance mode (off by default):** replaces content blur with a crossfade and background blur with an opaque black card; keeps static album colours and artwork, static waveforms without audio analysis, and settled icon frames with current battery state. Continuous motion is capped at 30 fps, touch feedback and expansion/collapse at 60 fps. Individual settings are preserved and restored when the mode is turned off; notifications, calls, timers and music controls keep working.
 - Five groups: **Notifications & activities**, **Appearance**, **Behavior**, **Advanced & troubleshooting** and **App info**, with **Restart System UI** and the settings language at the bottom of the home page. English, Korean, Japanese, Simplified Chinese and Russian; light and dark themes. Most changes apply within a few seconds without restarting System UI.
 - **Position and size:** live status-bar preview, automatic or custom widths, sliders, numeric input and one-step adjustment. Position, size and camera calibration reset separately. Camera cutout calibration is at the bottom of the position and size page.
-- **Clear choices:** **Notification cards** can be off (stock banners), only for notifications that pop up as a banner, or also for silent ones. Notifications of the app you are using keep the stock banner by default; switch **Notifications from the app you are using** on to get cards for them too. App filters affect ordinary notification cards only; search by name or package, view selected apps and save or cancel changes.
+- **Clear choices:** **Notification cards** can be off (stock banners), only for notifications that pop up as a banner, all notifications with sound, all including silent ones, or the system's own pop-ups with island styling. Notifications of the app you are using keep the stock banner by default; switch **Notifications from the app you are using** on to get cards for them too. App filters affect ordinary notification cards only; search by name or package, view selected apps and save or cancel changes.
 - **Appearance and behavior:** default/custom accent colour with a cancellable HSV/HEX editor; large event icons by default, optional small icons; charging battery icon hidden by default. Animation uses an actual island-renderer preview and saves immediately. Waveform motion can react to audio or use a demo animation.
 - **Timing and recovery:** automatic activity opening is off by default. When enabled, its display time (default 4 seconds) is separate from manual-card auto-collapse (6 seconds) and paused-music retention (60 seconds). Experimental notification recovery is off by default and intended only for compatibility problems.
 - **Language and status:** settings language is selectable in App info; island cards follow the device language. The home connection check requires a new System UI response, not an old saved report. Back navigation restores scroll position.
@@ -179,9 +170,9 @@ This stable release brings optional **iMotion**: one expanded activity, coordina
 
 | Page | What it holds |
 |---|---|
-| Notifications & activities | Notification cards (off, banners only, or banners and silent notifications), app filter (all apps except selected / selected apps only), system events grouped as charging, sound and headphones, and quick settings and flashlight; automatic card rules with their editor, downloads, calls and verification codes |
-| Appearance | A live island preview above the settings: animation, material, outline, card corners, event icon size, flashlight controls, card header, colour icons and battery icon are chips or switches that play on the preview as soon as they are chosen; accent colour, ambient glow, and position, size and camera calibration |
-| Behavior | Full-screen visibility, low-performance mode, haptics, music player in the shade, audio / demo waveform and microphone input, and separate card timers |
+| Notifications & activities | Notification cards (off, banners only, all with sound, all including silent ones, or system pop-ups with island styling), app filter (all apps except selected / selected apps only), system events grouped as charging, sound and headphones, and quick settings and flashlight; automatic card rules with their editor, downloads, calls and verification codes |
+| Appearance | A live island preview above the settings: animation and its speed, material, outline, card corners, event icon size, flashlight controls, card header, colour icons and battery icon are chips or switches that play on the preview as soon as they are chosen; accent colour, ambient glow, and position, size and camera calibration |
+| Behavior | Full-screen and landscape visibility (hidden, at the top or at the side camera), low-performance mode, haptics, music player in the shade, audio / demo waveform and microphone input, and separate card timers |
 | Advanced & troubleshooting | Experimental recovery, diagnostics |
 | App info | Version, What's new, author and credits |
 
