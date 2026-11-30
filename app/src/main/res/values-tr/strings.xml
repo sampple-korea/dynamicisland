@@ -591,6 +591,9 @@
     <string name="card_roundness_custom">Özel köşe yarıçapı</string>
     <string name="card_roundness_desc">Genişletilmiş kartların köşelerini ayarlar. Daha büyük yarıçap daha yuvarlak köşeler oluşturur. Küçük kapsülün ve düğmelerin şekilleri korunur.</string>
     <string name="card_corner_radius_format">Köşe yarıçapı: %1$d dp</string>
+    <string name="animation_speed">Animasyon hızı</string>
+    <string name="animation_speed_format">Animasyon hızı: %%%1$d</string>
+    <string name="animation_speed_desc">Adanın açılma, kapanma ve hareket hızı. 100 varsayılan hızdır; düşük değerler daha sakin, yüksek değerler daha hızlıdır.</string>
     <string name="setting_apply_soon">Kaydedildi. Kısa süre içinde uygulanacak.</string>
     <string name="setting_apply_next_charge">Kaydedildi. Bir sonraki şarj bağlantısında uygulanacak.</string>
     <string name="setting_apply_next_card">Kaydedildi. Kart bir sonraki gösterildiğinde uygulanacak.</string>

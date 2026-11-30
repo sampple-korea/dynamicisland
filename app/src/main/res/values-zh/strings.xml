@@ -605,6 +605,9 @@
     <string name="card_roundness_custom">自定义圆角半径</string>
     <string name="card_roundness_desc">调整展开卡片的圆角。半径越大，卡片越圆润。收起的胶囊和按钮形状保持不变。</string>
     <string name="card_corner_radius_format">圆角半径：%1$d dp</string>
+    <string name="animation_speed">动画速度</string>
+    <string name="animation_speed_format">动画速度：%1$d%%</string>
+    <string name="animation_speed_desc">灵动岛展开、收起和移动的速度。100 为默认速度，越低越舒缓，越高越迅速。</string>
     <string name="setting_apply_soon">已保存。稍后生效。</string>
     <string name="setting_apply_next_charge">已保存。下次连接充电器时生效。</string>
     <string name="setting_apply_next_card">已保存。下次显示卡片时生效。</string>

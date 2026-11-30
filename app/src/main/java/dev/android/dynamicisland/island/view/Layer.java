@@ -1,6 +1,7 @@
 package dev.android.dynamicisland.island.view;
 
 import dev.android.dynamicisland.island.graphics.Easing;
+import dev.android.dynamicisland.island.graphics.Spring;
 
 /**
  * One {@link Content} fading in or out inside the pill or bubble, with its start time, delay and optional
@@ -96,7 +97,7 @@ public final class Layer {
 
     /** Linear animation progress, 0..1. */
     float progress(long now) {
-        return outgoing ? IslandView.clamp01((now - start) / OUT_DURATION_MS) : IslandView.clamp01(((now - start) - delay) / IN_DURATION_MS);
+        return outgoing ? IslandView.clamp01((now - start) * Spring.pace() / OUT_DURATION_MS) : IslandView.clamp01(((now - start) - delay) * Spring.pace() / IN_DURATION_MS);
     }
 
     long elapsedIn(long now) {
@@ -140,6 +141,6 @@ public final class Layer {
     }
 
     boolean settled(long now) {
-        return !outgoing && (handoff != null ? handoff.finished(now) : (now - start) - delay > SETTLE_MS);
+        return !outgoing && (handoff != null ? handoff.finished(now) : (now - start) - delay > Spring.paced(SETTLE_MS));
     }
 }

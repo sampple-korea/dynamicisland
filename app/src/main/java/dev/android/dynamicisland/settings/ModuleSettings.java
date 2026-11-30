@@ -65,6 +65,11 @@ public final class ModuleSettings {
     public static final String KEY_LANDSCAPE_AT_CAMERA = "landscape_at_camera";
     /** Plays the animations of version 0.1.3 and before instead of the smoothed ones. */
     public static final String KEY_LEGACY_ANIMATION = "legacy_animation";
+    /** How fast the island moves, in percent of the designed speed (50 to 200). */
+    public static final String KEY_ANIMATION_SPEED = "animation_speed";
+    public static final int ANIMATION_SPEED_MIN = 50;
+    public static final int ANIMATION_SPEED_MAX = 200;
+    public static final int ANIMATION_SPEED_DEFAULT = 100;
     public static final String KEY_I_MODE = "i_mode";
     /** Keeps an empty pill around the camera while nothing is happening (default off). */
     public static final String KEY_ALWAYS_VISIBLE = "always_visible_island";
@@ -730,6 +735,7 @@ public final class ModuleSettings {
             stillIcons = source.getBoolean(KEY_STILL_ICONS, false);
             materialStyle = readMaterialStyle(source);
             legacyAnimation = source.getBoolean(KEY_LEGACY_ANIMATION, false);
+            applyAnimationSpeed(source);
             iMode = source.getBoolean(KEY_I_MODE, false);
             alwaysVisible = source.getBoolean(KEY_ALWAYS_VISIBLE, false);
             notchStyle = source.getBoolean(KEY_NOTCH_STYLE, false);
@@ -845,6 +851,7 @@ public final class ModuleSettings {
         previewProcess = true;
         systemPopupStyle = settings.getBoolean(KEY_SYSTEM_POPUP_STYLE, false);
         legacyAnimation = settings.getBoolean(KEY_LEGACY_ANIMATION, false);
+        applyAnimationSpeed(settings);
         iMode = settings.getBoolean(KEY_I_MODE, false);
         alwaysVisible = settings.getBoolean(KEY_ALWAYS_VISIBLE, false);
         notchStyle = settings.getBoolean(KEY_NOTCH_STYLE, false);
@@ -1022,7 +1029,7 @@ public final class ModuleSettings {
 
     /** One line in the event log whenever the values the module runs on differ from the last read. */
     private static void logChanges(SharedPreferences source) {
-        String now = "glow=" + ambientGlow + "/" + glowAlbum + "/" + glowFollowTheme + "/" + glowStrength + "/" + glowColour + "/motion=" + glowMotion + "/musicOnly=" + glowMusicOnly + " lowPerformance=" + lowPerformance + " haptics=" + haptics + " legacyAnimation=" + legacyAnimation + " visualizer=" + visualizer + " cardHeader=" + cardHeader
+        String now = "glow=" + ambientGlow + "/" + glowAlbum + "/" + glowFollowTheme + "/" + glowStrength + "/" + glowColour + "/motion=" + glowMotion + "/musicOnly=" + glowMusicOnly + " lowPerformance=" + lowPerformance + " haptics=" + haptics + " legacyAnimation=" + legacyAnimation + " speed=" + Math.round(dev.android.dynamicisland.island.graphics.Spring.pace() * 100) + " visualizer=" + visualizer + " cardHeader=" + cardHeader
                 + " recovery=" + experimentalRecovery + " foregroundNotifications=" + foregroundNotifications + " autoOpen=" + autoOpenCards + " customAccent=" + accentCustom + " hideBattery=" + hideBatteryIcon + " systemPopupStyle=" + systemPopupStyle + " headsUpIsland=" + headsUpIsland + " progress=" + progressNotifications + " hideOriginals=" + hideProgressOriginals
                 + " smartRules=" + smartRules + " otp=" + otpCard + "/" + otpAutoCopy + " calls3p=" + thirdPartyCalls + " incomingCalls=" + incomingCallCards + " screenRecording=" + screenRecordingCard + " peekPullButtons=" + peekPullButtons
                 + " privacy=" + privacyIndicator + "/" + privacyLocation + " events=" + eventCharging + "/" + eventRinger + "/" + eventBluetooth
@@ -1244,6 +1251,17 @@ public final class ModuleSettings {
     public static boolean swipeUpHides() { ensureStarted(); return swipeUpHides; }
     /** A swipe down on the small pill opens its cards instead of pulling the notification panel (default on). */
     public static boolean swipeDownOpens() { ensureStarted(); return swipeDownOpens; }
+
+    /** The stored animation speed in percent, kept in range. */
+    public static int readAnimationSpeed(SharedPreferences source) {
+        int pct = source.getInt(KEY_ANIMATION_SPEED, ANIMATION_SPEED_DEFAULT);
+        return Math.max(ANIMATION_SPEED_MIN, Math.min(ANIMATION_SPEED_MAX, pct));
+    }
+
+    /** Every island spring and the steps timed with them play at the user's animation speed. */
+    public static void applyAnimationSpeed(SharedPreferences source) {
+        dev.android.dynamicisland.island.graphics.Spring.setPace(readAnimationSpeed(source) / 100f);
+    }
 
     public static boolean legacyAnimation() {
         ensureStarted();

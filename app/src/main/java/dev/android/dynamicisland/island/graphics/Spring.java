@@ -26,6 +26,25 @@ public final class Spring {
     /** The speed threshold is the value threshold per frame at 60 fps. */
     private static final float FRAMES_PER_SECOND = 60.0f;
 
+    /** How fast every paced spring plays: 1 as designed, 2 twice as fast, 0.5 half as fast. */
+    private static volatile float pace = 1.0f;
+    public static final float MIN_PACE = 0.5f;
+    public static final float MAX_PACE = 2.0f;
+
+    /** The user's animation speed for all island motion; content that keeps its own time opts out with {@link #steady}. */
+    public static void setPace(float speed) {
+        pace = Math.max(MIN_PACE, Math.min(MAX_PACE, speed));
+    }
+
+    public static float pace() {
+        return pace;
+    }
+
+    /** A duration in ms for a step timed alongside the springs, at the user's animation speed. */
+    public static long paced(long ms) {
+        return Math.round(ms / (double) pace);
+    }
+
     private double omega;
     private double zeta;
     private float target;
@@ -33,6 +52,7 @@ public final class Spring {
     private float velocity;
     private float valueThreshold = DEFAULT_VALUE_THRESHOLD;
     private boolean atRest = true;
+    private boolean paced = true;
 
     // result of the last closed-form evaluation (relative to the target)
     private double nextOffset;
@@ -48,6 +68,12 @@ public final class Spring {
     public Spring setParams(float response, float dampingRatio) {
         omega = 2.0d * Math.PI / Math.max(MIN_RESPONSE, response);
         zeta = Math.max(MIN_DAMPING_RATIO, dampingRatio);
+        return this;
+    }
+
+    /** Keeps this spring at its own speed whatever the animation speed (sound bars, a thumb under the finger). */
+    public Spring steady() {
+        paced = false;
         return this;
     }
 
@@ -114,7 +140,7 @@ public final class Spring {
         if (atRest) {
             return false;
         }
-        double dt = Math.min(Math.max(dtSeconds, 0.0d), MAX_STEP_SECONDS);
+        double dt = Math.min(Math.max(dtSeconds, 0.0d), MAX_STEP_SECONDS) * (paced ? pace : 1.0f);
         double offset = value - target;
         if (zeta > 1.0d) {
             evolveOverdamped(offset, velocity, dt);

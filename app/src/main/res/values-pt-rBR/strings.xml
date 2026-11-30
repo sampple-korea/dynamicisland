@@ -603,6 +603,9 @@
     <string name="card_roundness_custom">Raio de canto personalizado</string>
     <string name="card_roundness_desc">Ajusta os cantos dos cards expandidos. Um raio maior os torna mais arredondados. A pílula compacta e os botões mantêm suas formas.</string>
     <string name="card_corner_radius_format">Raio dos cantos: %1$d dp</string>
+    <string name="animation_speed">Velocidade da animação</string>
+    <string name="animation_speed_format">Velocidade da animação: %1$d%%</string>
+    <string name="animation_speed_desc">A rapidez com que a ilha abre, fecha e se move. 100 é a velocidade padrão; menos é mais calmo, mais é mais ágil.</string>
     <string name="setting_apply_soon">Salvo. Aplicando em breve.</string>
     <string name="setting_apply_next_charge">Salvo. Aplicará a partir da próxima conexão de carregamento.</string>
     <string name="setting_apply_next_card">Salvo. Aplicará na próxima vez que um card for exibido.</string>

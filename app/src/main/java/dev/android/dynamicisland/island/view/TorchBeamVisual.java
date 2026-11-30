@@ -12,7 +12,7 @@ import dev.android.dynamicisland.xposed.XLog;
 /** One optical field and transition state per renderer, retained across brightness notification updates. */
 public final class TorchBeamVisual {
     private final Tween power = new Tween(0, 260);
-    private final Spring thumbY = new Spring(0,.14f,.88f).setValueThreshold(.01f);
+    private final Spring thumbY = new Spring(0,.14f,.88f).setValueThreshold(.01f).steady();
     private long thumbAt=-1;
     private float from, target;
     private long levelAt;

@@ -1,6 +1,7 @@
 package dev.android.dynamicisland.island.view;
 
 import dev.android.dynamicisland.island.graphics.Easing;
+import dev.android.dynamicisland.island.graphics.Spring;
 
 /** Shared, reversible crossfade: compact and expanded content always have complementary weights. */
 final class ContentHandoff {
@@ -28,6 +29,8 @@ final class ContentHandoff {
         fromExpanded = previous == null ? (expanding ? 0 : 1) : previous.expanded(now);
         fromCompactBlur = previous == null ? (expanding ? 0 : 1) : previous.compactBlur(now);
         start = now;
+        crossfadeMs = Spring.paced(crossfadeMs);
+        focusMs = Spring.paced(focusMs);
         duration = Math.max(1, Math.round(crossfadeMs * Math.abs((expanding ? 1 : 0) - fromExpanded)));
         focusDuration = expanding ? duration : Math.max(1, Math.round(focusMs * fromCompactBlur));
     }

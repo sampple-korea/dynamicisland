@@ -25,23 +25,29 @@ public class CardShapeSettingsTest {
         activity.openSetting(SettingsSearchCatalog.Route.APPEARANCE,R.string.card_roundness_custom,0);
         ModuleSettings.configurePreview(prefs);
         assertFalse(ModuleSettings.customCardRoundness());
-        assertNull(find(activity.page(),SeekBar.class));
+        assertNull(cornerSlider(activity));
         SettingsRenderTest.render(activity,"settings_ko_cardCorners_default");
         find(activity.page(),Switch.class).toggle();
-        SeekBar slider=find(activity.page(),SeekBar.class);
+        SeekBar slider=cornerSlider(activity);
         assertNotNull(slider);
         SeekBar.OnSeekBarChangeListener listener=ReflectionHelpers.getField(slider,"mOnSeekBarChangeListener");
         listener.onStartTrackingTouch(slider); slider.setProgress(40); listener.onStopTrackingTouch(slider);
         ModuleSettings.configurePreview(prefs);
         assertTrue(ModuleSettings.customCardRoundness()); assertEquals(40,ModuleSettings.cardCornerRadiusDp());
         activity.refresh();
-        assertEquals(40,find(activity.page(),SeekBar.class).getProgress());
+        assertEquals(40,cornerSlider(activity).getProgress());
         SettingsRenderTest.render(activity,"settings_ko_cardCorners_custom");
         find(activity.page(),Switch.class).toggle();
         ModuleSettings.configurePreview(prefs); assertFalse(ModuleSettings.customCardRoundness());
         assertEquals(40,prefs.getInt(ModuleSettings.KEY_CARD_CORNER_RADIUS_DP,0)); // keep the user's value while off
         prefs.edit().clear().commit();ModuleSettings.configurePreview(prefs);
     }
+    /** The corner radius slider, not the animation speed one on the same page. */
+    private SeekBar cornerSlider(SettingsActivity activity) {
+        View box=activity.page().findViewWithTag(activity.getString(R.string.card_roundness));
+        return box==null ? null : find(box,SeekBar.class);
+    }
+
     private <T extends View> T find(View view,Class<T> type) {
         if(type.isInstance(view))return type.cast(view);
         if(view instanceof ViewGroup)for(int i=0;i<((ViewGroup)view).getChildCount();i++) {

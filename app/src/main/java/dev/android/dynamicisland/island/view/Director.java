@@ -225,7 +225,7 @@ final class Director {
             scene.mainOut = scene.mainIn.toOutgoing(t, outDir);
             scene.mainIn = Layer.incoming(content, t, inDelay()).slide(inDir);
         } else if (scene.mainIn == null) {
-            scene.mainIn = Layer.incoming(content, t, FIRST_CONTENT_IN_MS);
+            scene.mainIn = Layer.incoming(content, t, Spring.paced(FIRST_CONTENT_IN_MS));
         } else {
             scene.mainIn = Layer.shownLike(content, scene.mainIn);
         }
@@ -275,7 +275,7 @@ final class Director {
         }
         boolean same = oldSecondary != null && oldSecondary.key.equals(secondary.key);
         if (scene.bubbleIn == null) {
-            scene.bubbleIn = Layer.incoming(new BubbleContent(view, secondary), t, BUBBLE_FIRST_IN_MS);
+            scene.bubbleIn = Layer.incoming(new BubbleContent(view, secondary), t, Spring.paced(BUBBLE_FIRST_IN_MS));
         } else if (same) {
             scene.bubbleIn = Layer.shownLike(new BubbleContent(view, secondary), scene.bubbleIn);
         } else {
@@ -284,10 +284,10 @@ final class Director {
         }
         if (scene.mode == Mode.COMPACT) {
             long sinceAppear = t - appearedAt;
-            if (!legacy() && sinceAppear < SPLIT_AFTER_APPEAR_MS) {
+            if (!legacy() && sinceAppear < Spring.paced(SPLIT_AFTER_APPEAR_MS)) {
                 // the pill is still landing: the bubble leaves it a moment later instead of competing with the drop
                 view.removeCallbacks(startSplit);
-                view.postDelayed(startSplit, SPLIT_AFTER_APPEAR_MS - sinceAppear);
+                view.postDelayed(startSplit, Spring.paced(SPLIT_AFTER_APPEAR_MS) - sinceAppear);
             } else {
                 sp.split.animateTo(1.0f, Motion.BUBBLE_SPLIT);
             }
@@ -336,7 +336,7 @@ final class Director {
             sp.offsetX.impulse(m.dp(APPEAR_FROM_LEFT_IMPULSE_DP));
         }
         scene.mainOut = null;
-        scene.mainIn = Layer.incoming(new CompactContent(view, primary), IslandView.now(), legacy() ? LEGACY_APPEAR_IN_MS : APPEAR_IN_MS).slide(fromLeft ? -1 : 0);
+        scene.mainIn = Layer.incoming(new CompactContent(view, primary), IslandView.now(), legacy() ? Spring.paced(LEGACY_APPEAR_IN_MS) : Spring.paced(APPEAR_IN_MS)).slide(fromLeft ? -1 : 0);
         sp.width.animateTo(scene.pillWidthFor(scene.mainIn.content), Motion.PILL_GROW);
         sp.height.animateTo(m.pillH, Motion.PILL_DROP);
         host.onWindowHeightNeeded(m.compactWindowHeight());
@@ -429,7 +429,7 @@ final class Director {
         sp.split.animateTo(0.0f, Motion.BUBBLE_MERGE);
         sp.offsetX.animateTo(0.0f);
         view.removeCallbacks(fadePillBlob);
-        view.postDelayed(fadePillBlob, FADE_PILL_BLOB_DELAY_MS);
+        view.postDelayed(fadePillBlob, Spring.paced(FADE_PILL_BLOB_DELAY_MS));
         scheduleAutoCollapse(autoCollapseMs > 0 ? autoCollapseMs : ModuleSettings.autoCollapseMs());
         host.onWindowHeightNeeded(expandedWindowHeight());
         view.scheduleFrame();
@@ -625,7 +625,7 @@ final class Director {
         }
         scheduleAutoCollapse(ModuleSettings.autoCollapseMs());
         view.removeCallbacks(fadePillBlob);
-        view.postDelayed(fadePillBlob, FADE_PILL_BLOB_DELAY_MS);
+        view.postDelayed(fadePillBlob, Spring.paced(FADE_PILL_BLOB_DELAY_MS));
         Haptics.perform(view, HapticFeedbackConstants.CONTEXT_CLICK);
         view.scheduleFrame();
         view.scheduleTick();
@@ -753,8 +753,8 @@ final class Director {
                     c.w.snapTo(m.pillH * 1.8f);
                     c.h.snapTo(m.pillH * 0.8f);
                 }
-                c.startAt = (created * CARD_STAGGER_MS) + t;
-                c.contentStart = c.startAt + CARD_CONTENT_DELAY_MS;
+                c.startAt = (created * Spring.paced(CARD_STAGGER_MS)) + t;
+                c.contentStart = c.startAt + Spring.paced(CARD_CONTENT_DELAY_MS);
                 created++;
             } else {
                 c.item = it;
@@ -801,7 +801,7 @@ final class Director {
         }
         for (Card c : scene.cards) {
             if (!c.leaving) {
-                long delay = (animate && c.order == 0 && staying > 1) ? CARD_STAGGER_MS : 0L;
+                long delay = (animate && c.order == 0 && staying > 1) ? Spring.paced(CARD_STAGGER_MS) : 0L;
                 startLeaving(c, t + delay);
                 if (scene.contentHandoff != null && !scene.contentHandoff.expanding) {
                     c.handoff = scene.contentHandoff;
@@ -864,12 +864,12 @@ final class Director {
                 c.blurOnAt = t;
             }
             // frames go on a little after the last movement so the blur window catches up with the card
-            active |= moving || t - c.blurOnAt < BLUR_SETTLE_MS;
+            active |= moving || t - c.blurOnAt < Spring.paced(BLUR_SETTLE_MS);
             boolean gone = c.leaving && c.launched && Math.abs(c.cy.value() - c.targetCy) < m.dp(4.0f)
                     && (legacy() ? c.h.value() < m.pillH * 0.95f
                     : Math.abs(c.h.value() - c.targetH) < m.dp(3.0f) && Math.abs(c.w.value() - c.targetW) < m.dp(6.0f)
-                    && (pillSettled() || t - c.leaveAt > PILL_SETTLE_TIMEOUT_MS)
-                    && (pillShown() || t - c.leaveAt > PILL_SETTLE_TIMEOUT_MS));
+                    && (pillSettled() || t - c.leaveAt > Spring.paced(PILL_SETTLE_TIMEOUT_MS))
+                    && (pillShown() || t - c.leaveAt > Spring.paced(PILL_SETTLE_TIMEOUT_MS)));
             if (gone) {
                 scene.cards.remove(i);
                 if (scene.blur != null) {
@@ -917,7 +917,7 @@ final class Director {
                 return false;
             }
             // and the pill, growing back out of sight, is the card's size: no ring of card around a smaller pill
-            if (!pillSettled() && now - c.leaveAt < PILL_SETTLE_TIMEOUT_MS) {
+            if (!pillSettled() && now - c.leaveAt < Spring.paced(PILL_SETTLE_TIMEOUT_MS)) {
                 return false;
             }
         }
@@ -941,7 +941,7 @@ final class Director {
     }
 
     private static long inDelay() {
-        return legacy() ? LEGACY_IN_DELAY_MS : IN_DELAY_MS;
+        return legacy() ? Spring.paced(LEGACY_IN_DELAY_MS) : Spring.paced(IN_DELAY_MS);
     }
 
     private void launch(Card c) {

@@ -605,6 +605,9 @@
     <string name="card_roundness_custom">모서리 반경 직접 조절</string>
     <string name="card_roundness_desc">펼친 카드의 모서리를 조절합니다. 반경이 클수록 더 둥글어집니다. 축소 알약과 버튼 모양은 유지됩니다.</string>
     <string name="card_corner_radius_format">모서리 반경: %1$d dp</string>
+    <string name="animation_speed">애니메이션 속도</string>
+    <string name="animation_speed_format">애니메이션 속도: %1$d%%</string>
+    <string name="animation_speed_desc">아일랜드가 열리고 닫히고 움직이는 속도입니다. 100이 기본 속도이며, 낮을수록 차분하고 높을수록 빠릅니다.</string>
     <string name="setting_apply_soon">저장했습니다. 잠시 후 적용됩니다.</string>
     <string name="setting_apply_next_charge">저장했습니다. 다음 충전 연결부터 적용됩니다.</string>
     <string name="setting_apply_next_card">저장했습니다. 다음 카드 표시부터 적용됩니다.</string>

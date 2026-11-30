@@ -614,6 +614,9 @@
     <string name="card_roundness_custom">Custom corner radius</string>
     <string name="card_roundness_desc">Adjusts the corners of expanded cards. A larger radius makes them rounder. The compact pill and buttons keep their shapes.</string>
     <string name="card_corner_radius_format">Corner radius: %1$d dp</string>
+    <string name="animation_speed">Animation speed</string>
+    <string name="animation_speed_format">Animation speed: %1$d%%</string>
+    <string name="animation_speed_desc">How fast the island opens, closes and moves. 100 is the designed speed; lower is calmer, higher is snappier.</string>
     <string name="setting_apply_soon">Saved. Applies shortly.</string>
     <string name="setting_apply_next_charge">Saved. Applies from the next charging connection.</string>
     <string name="setting_apply_next_card">Saved. Applies the next time a card is shown.</string>

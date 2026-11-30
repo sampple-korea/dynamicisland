@@ -605,6 +605,9 @@
     <string name="card_roundness_custom">角の半径を調整</string>
     <string name="card_roundness_desc">展開したカードの角を調整します。半径を大きくすると丸くなります。縮小表示とボタンの形は変わりません。</string>
     <string name="card_corner_radius_format">角の半径: %1$d dp</string>
+    <string name="animation_speed">アニメーション速度</string>
+    <string name="animation_speed_format">アニメーション速度: %1$d%%</string>
+    <string name="animation_speed_desc">アイランドが開く・閉じる・動く速さです。100 が標準で、低いほど穏やかに、高いほど素早くなります。</string>
     <string name="setting_apply_soon">保存しました。まもなく適用されます。</string>
     <string name="setting_apply_next_charge">保存しました。次回の充電接続から適用されます。</string>
     <string name="setting_apply_next_card">保存しました。次にカードが表示されるときに適用されます。</string>

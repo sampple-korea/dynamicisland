@@ -605,6 +605,9 @@
     <string name="card_roundness_custom">Свой радиус углов</string>
     <string name="card_roundness_desc">Настройка углов раскрытых карточек. Чем больше радиус, тем круглее углы. Форма компактной капсулы и кнопок не меняется.</string>
     <string name="card_corner_radius_format">Радиус углов: %1$d dp</string>
+    <string name="animation_speed">Скорость анимации</string>
+    <string name="animation_speed_format">Скорость анимации: %1$d%%</string>
+    <string name="animation_speed_desc">Как быстро остров открывается, закрывается и движется. 100 — исходная скорость; меньше — спокойнее, больше — быстрее.</string>
     <string name="setting_apply_soon">Сохранено. Изменения вступят в силу через несколько секунд.</string>
     <string name="setting_apply_next_charge">Сохранено. Изменения вступят в силу при следующем подключении зарядки.</string>
     <string name="setting_apply_next_card">Сохранено. Изменения вступят в силу при следующем показе карточки.</string>

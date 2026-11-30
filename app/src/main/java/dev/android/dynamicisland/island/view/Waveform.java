@@ -37,7 +37,7 @@ final class Waveform {
     Waveform(Metrics m) {
         this.m = m;
         for (int i = 0; i < BARS; i++) {
-            bars[i] = new Spring(0.2f, 0.3f, 1.0f).setValueThreshold(0.003f);
+            bars[i] = new Spring(0.2f, 0.3f, 1.0f).setValueThreshold(0.003f).steady();
         }
     }
 

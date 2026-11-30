@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.view.DisplayCutout;
 import android.view.View;
 import dev.android.dynamicisland.island.feedback.AudioLevels;
+import dev.android.dynamicisland.island.graphics.Spring;
 import dev.android.dynamicisland.island.view.IslandHost;
 import dev.android.dynamicisland.island.view.IslandView;
 import dev.android.dynamicisland.island.window.ExitAnimationBridge;
@@ -469,7 +470,7 @@ final class IslandPlacement {
             if (view.usesIMotion()) {
                 // the cards fold back into the pills at the camera; the pill turns back once they are gone
                 main.removeCallbacks(turnBack);
-                main.postDelayed(turnBack, IMOTION_TURN_BACK_MS);
+                main.postDelayed(turnBack, Spring.paced(IMOTION_TURN_BACK_MS));
             } else {
                 moveAtCamera(false); // the stack shrinks back into the camera; the pill turns back once it is gone
             }
@@ -483,7 +484,7 @@ final class IslandPlacement {
         float px = sideHoleX - openOffsetX;
         float py = sideHoleY - openOffsetY;
         android.animation.ValueAnimator motion = android.animation.ValueAnimator.ofFloat(0f, 1f);
-        motion.setDuration(growing ? GROW_FROM_CAMERA_MS : SHRINK_TO_CAMERA_MS);
+        motion.setDuration(Spring.paced(growing ? GROW_FROM_CAMERA_MS : SHRINK_TO_CAMERA_MS));
         motion.setInterpolator(growing ? new android.view.animation.DecelerateInterpolator(1.6f)
                 : new android.view.animation.AccelerateInterpolator(1.4f));
         motion.addUpdateListener(animation -> {
@@ -501,7 +502,7 @@ final class IslandPlacement {
 
                 @Override public void onAnimationEnd(android.animation.Animator animation) {
                     // shrunk away: the pill goes back to the camera even if a card is still folding out of sight
-                    if (!cancelled) main.postDelayed(IslandPlacement.this::turnBackAfterShrink, TURN_BACK_GRACE_MS);
+                    if (!cancelled) main.postDelayed(IslandPlacement.this::turnBackAfterShrink, Spring.paced(TURN_BACK_GRACE_MS));
                 }
             });
         }
