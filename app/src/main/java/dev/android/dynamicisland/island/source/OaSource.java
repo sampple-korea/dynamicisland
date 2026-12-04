@@ -149,7 +149,6 @@ public final class OaSource {
             if (a.isMedia() || a.key == null || a.pkg == null) {
                 return order;
             }
-            seen.add(a.key);
             if (a.isGroupSummary() || (a.isNowBarStyle() && !ModuleSettings.experimentalRecovery()) || a.isCallStyle() || a.isDemoted()) {
                 return order;
             }
@@ -159,6 +158,8 @@ public final class OaSource {
             if (target != null) {
                 packages.add(target);
             }
+            // still live from here on: a demoted clock above falls through to the held card instead
+            seen.add(a.key);
             if (pip.contains(appPkg) || pip.contains(a.pkg)) {
                 return order;
             }
@@ -202,13 +203,20 @@ public final class OaSource {
             HeldClock held = entry.getValue();
             android.service.notification.StatusBarNotification sbn = now.get(held.item.sourceKey != null ? held.item.sourceKey : entry.getKey());
             Notification n = sbn == null ? null : sbn.getNotification();
-            if (!stillCounting(n) || changedWithoutClock(held, sbn)) {
+            String drop = sbn == null ? "not posted" : !stillCounting(n) ? "not counting"
+                    : changedWithoutClock(held, sbn) ? "changed without a clock" : null;
+            if (drop != null) {
                 it.remove();
+                if (held.kept || sbn != null) {
+                    dev.android.dynamicisland.xposed.Diagnostics.event("clock card dropped (" + drop + ") " + entry.getKey()
+                            + " " + clockFacts(n, entry.getKey()));
+                }
                 continue;
             }
             if (!held.kept) {
                 held.kept = true;
-                dev.android.dynamicisland.xposed.Diagnostics.event("clock card kept after its live activity ended " + entry.getKey());
+                dev.android.dynamicisland.xposed.Diagnostics.event("clock card kept after its live activity ended " + entry.getKey()
+                        + " " + clockFacts(n, entry.getKey()));
             }
             // a notification clock runs from "when": a new one is a new start (resumed or reset)
             if (n.when != held.when && n.when > 0 && n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)) {
@@ -231,6 +239,21 @@ public final class OaSource {
             held.item.postTime = Long.MAX_VALUE - order++;
             out.add(held.item);
         }
+    }
+
+    /** What the clock notification says about itself, for the diagnostics log. */
+    private String clockFacts(Notification n, String key) {
+        if (n == null) {
+            return "[gone]";
+        }
+        boolean listed = reader.findByNotificationKey(key) != null;
+        return "[showChronometer=" + (n.extras.containsKey(Notification.EXTRA_SHOW_CHRONOMETER)
+                ? n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false) : "absent")
+                + " countDown=" + n.extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN, false)
+                + " ongoing=" + ((n.flags & Notification.FLAG_ONGOING_EVENT) != 0)
+                + " customView=" + (n.contentView != null || n.bigContentView != null)
+                + " liveExtras=" + n.extras.containsKey("android.ongoingActivityNoti.style")
+                + " stillListed=" + listed + "]";
     }
 
     /**

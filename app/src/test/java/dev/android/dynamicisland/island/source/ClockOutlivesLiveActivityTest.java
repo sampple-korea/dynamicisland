@@ -43,6 +43,13 @@ public class ClockOutlivesLiveActivityTest {
         Entry(Object sbn) { mSbn = sbn; }
     }
 
+    /** System UI still lists it but no longer promotes it. */
+    public static final class DemotedEntry {
+        public Object mSbn;
+        DemotedEntry(Object sbn) { mSbn = sbn; }
+        public boolean isPromotedState() { return false; }
+    }
+
     @Before @After public void clearStore() {
         OngoingActivityDataHelper.mOngoingActivityLists.clear();
         OngoingActivityDataHelper.hiddenOngoingActivityDataList.clear();
@@ -133,5 +140,22 @@ public class ClockOutlivesLiveActivityTest {
         assertNull(clock(collect(source, CLOCK, hidden)));
         assertTrue(hidden.contains("oa:" + KEY));
         assertNotNull(clock(collect(source, null, new HashSet<>())));
+    }
+
+    @Test public void aTimerStillListedButNoLongerPromotedKeepsItsCardToo() {
+        long end = System.currentTimeMillis() + 5 * 60_000;
+        StatusBarNotification live = timer(end, true, true, 1);
+        OaSource source = new OaSource(RuntimeEnvironment.getApplication(), getClass().getClassLoader());
+        Activity activity = new Activity();
+        activity.mNotificationEntry = new Entry(live);
+        OngoingActivityDataHelper.mOngoingActivityLists.add(activity);
+        source.notePosted(Collections.singletonList(live));
+        assertNotNull(clock(collect(source, null, new HashSet<>())));
+        StatusBarNotification demoted = timer(end, true, true, 2);
+        activity.mNotificationEntry = new DemotedEntry(demoted);
+        source.notePosted(Collections.singletonList(demoted));
+        IslandItem kept = clock(collect(source, null, new HashSet<>()));
+        assertNotNull(kept);
+        assertTrue(kept.hasChronometer());
     }
 }
