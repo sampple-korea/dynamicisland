@@ -341,6 +341,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
         };
         if (Looper.myLooper() == main.getLooper()) policies.run();
         else main.post(policies);
+        sources.oa.notePosted(snapshot);
         sources.recorder.update(all); // recording lifecycle is not an ordinary-notification app-filter rule
         sources.promoted.update(snapshot);
         sources.progress.update(allowed);

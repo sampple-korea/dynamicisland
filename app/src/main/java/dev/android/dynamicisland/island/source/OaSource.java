@@ -36,6 +36,29 @@ public final class OaSource {
     private final ProgressBinder progress;
     private final OaCardBuilder cards;
     private final CallCardBuilder calls;
+    /**
+     * Clock cards by notification key. The clock app turns its timer and stopwatch back into an ordinary notification
+     * about a minute after it leaves the screen, and System UI then drops them from its live-activity lists; the card
+     * stays while that notification is still up and still counting.
+     */
+    private final java.util.Map<String, HeldClock> heldClocks = new java.util.LinkedHashMap<>();
+    private final ChronometerClock heldChronometers = new ChronometerClock();
+    /** The posted notifications by key, from the last snapshot. */
+    private volatile java.util.Map<String, android.service.notification.StatusBarNotification> posted =
+            java.util.Collections.emptyMap();
+
+    private static final class HeldClock {
+        final IslandItem item;
+        long when;
+        /** Post time of the notification when its live activity was dropped; -1 while it is still live. */
+        long droppedPost = -1L;
+        boolean kept;
+
+        HeldClock(IslandItem item, long when) {
+            this.item = item;
+            this.when = when;
+        }
+    }
 
     public OaSource(Context ctx, ClassLoader cl) {
         this(ctx, cl, new WhatsAppCallClock());
@@ -47,6 +70,15 @@ public final class OaSource {
         progress = new ProgressBinder(icons);
         cards = new OaCardBuilder(icons, new OaViews(ctx), progress);
         calls = new CallCardBuilder(ctx, icons, reader, this::refreshSoon, callClock);
+    }
+
+    /** The notifications that are posted now; any thread. */
+    public void notePosted(Collection<android.service.notification.StatusBarNotification> all) {
+        java.util.Map<String, android.service.notification.StatusBarNotification> byKey = new java.util.HashMap<>();
+        for (android.service.notification.StatusBarNotification sbn : all) {
+            if (sbn != null) byKey.put(sbn.getKey(), sbn);
+        }
+        posted = byKey;
     }
 
     /** Package of the app on screen, or null when unknown. */
@@ -98,15 +130,17 @@ public final class OaSource {
         }
         Set<String> pip = reader.pipPackages();
         int order = 0;
+        Set<String> seen = new java.util.HashSet<>();
         for (Object data : reader.activities()) {
-            order = collectOne(data, order, out, foreground, pip, hiddenByForeground, packages);
+            order = collectOne(data, order, out, foreground, pip, hiddenByForeground, packages, seen);
         }
+        keepHeldClocks(out, foreground, pip, hiddenByForeground, packages, seen, order);
         calls.collect(callController, out, packages, hiddenByForeground, foreground, foregroundConfirmed);
     }
 
     /** Adds the card of one activity to {@code out}; returns the next sort order. */
     private int collectOne(Object data, int order, List<IslandItem> out, String foreground, Set<String> pip,
-            Set<String> hiddenByForeground, Collection<String> packages) {
+            Set<String> hiddenByForeground, Collection<String> packages, Set<String> seen) {
         if (data == null) {
             return order;
         }
@@ -115,6 +149,7 @@ public final class OaSource {
             if (a.isMedia() || a.key == null || a.pkg == null) {
                 return order;
             }
+            seen.add(a.key);
             if (a.isGroupSummary() || (a.isNowBarStyle() && !ModuleSettings.experimentalRecovery()) || a.isCallStyle() || a.isDemoted()) {
                 return order;
             }
@@ -134,11 +169,92 @@ public final class OaSource {
             IslandItem item = cards.cardFor(a);
             item.postTime = Long.MAX_VALUE - order;
             out.add(item);
+            holdIfClock(a, item);
             return order + 1;
         } catch (Throwable t) {
             XLog.e("OA item failed", t);
             return order + 1;
         }
+    }
+
+    /** Remembers a running clock card so it can outlive the live activity it came from. */
+    private void holdIfClock(OaActivity a, IslandItem item) {
+        if (item.kind == IslandItem.Kind.TIMER && item.hasChronometer() && a.notification != null) {
+            heldClocks.put(a.key, new HeldClock(item, a.notification.when));
+        } else {
+            heldClocks.remove(a.key);
+        }
+    }
+
+    /**
+     * Shows the clock cards whose live activity System UI dropped while their notification is still posted, ongoing
+     * and counting; a new start time in it moves the card's clock along (paused and resumed, or reset).
+     */
+    private void keepHeldClocks(List<IslandItem> out, String foreground, Set<String> pip, Set<String> hiddenByForeground,
+            Collection<String> packages, Set<String> seen, int order) {
+        java.util.Map<String, android.service.notification.StatusBarNotification> now = posted;
+        java.util.Iterator<java.util.Map.Entry<String, HeldClock>> it = heldClocks.entrySet().iterator();
+        while (it.hasNext()) {
+            java.util.Map.Entry<String, HeldClock> entry = it.next();
+            if (seen.contains(entry.getKey())) {
+                continue;
+            }
+            HeldClock held = entry.getValue();
+            android.service.notification.StatusBarNotification sbn = now.get(held.item.sourceKey != null ? held.item.sourceKey : entry.getKey());
+            Notification n = sbn == null ? null : sbn.getNotification();
+            if (!stillCounting(n) || changedWithoutClock(held, sbn)) {
+                it.remove();
+                continue;
+            }
+            if (!held.kept) {
+                held.kept = true;
+                dev.android.dynamicisland.xposed.Diagnostics.event("clock card kept after its live activity ended " + entry.getKey());
+            }
+            // a notification clock runs from "when": a new one is a new start (resumed or reset)
+            if (n.when != held.when && n.when > 0 && n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false)) {
+                held.when = n.when;
+                held.item.chronoBase = n.when;
+                held.item.chronoUsesElapsedRealtime = false;
+                held.item.chronoCountDown = n.extras.getBoolean(Notification.EXTRA_CHRONOMETER_COUNT_DOWN,
+                        held.item.chronoCountDown);
+                heldChronometers.bind(held.item);
+            }
+            String pkg = held.item.packageName;
+            if (pkg != null) packages.add(pkg);
+            if (pkg != null && pip.contains(pkg)) {
+                continue;
+            }
+            if (foreground != null && foreground.equals(pkg)) {
+                hiddenByForeground.add(held.item.key);
+                continue;
+            }
+            held.item.postTime = Long.MAX_VALUE - order++;
+            out.add(held.item);
+        }
+    }
+
+    /**
+     * An ongoing notification that still shows a running clock; one that does not say either way (a custom layout)
+     * counts while it is ongoing.
+     */
+    static boolean stillCounting(Notification n) {
+        if (n == null || (n.flags & Notification.FLAG_ONGOING_EVENT) == 0 || n.extras == null) {
+            return false;
+        }
+        return !n.extras.containsKey(Notification.EXTRA_SHOW_CHRONOMETER)
+                || n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER, false);
+    }
+
+    /** A notification that does not say whether its clock runs and changed since it was dropped (paused, say). */
+    private static boolean changedWithoutClock(HeldClock held, android.service.notification.StatusBarNotification sbn) {
+        if (sbn.getNotification().extras.containsKey(Notification.EXTRA_SHOW_CHRONOMETER)) {
+            return false;
+        }
+        if (held.droppedPost < 0) {
+            held.droppedPost = sbn.getPostTime();
+            return false;
+        }
+        return sbn.getPostTime() != held.droppedPost;
     }
 
     /** Card for the shade's live notification with this key, or null when it is not a plain ongoing activity. */
