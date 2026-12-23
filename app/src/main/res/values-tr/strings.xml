@@ -7,6 +7,8 @@
     <string name="setting_color_icons">Küçük simgelerin özgün renkleri</string>
     <string name="setting_shade_media">Bildirim panelinde müzik çalar</string>
     <string name="setting_shade_media_desc">Bildirim panelinde adanın müzik kartını gösterir.</string>
+    <string name="stock_notifications">Bildirimlerin özgün görünümünü koru</string>
+    <string name="stock_notifications_desc">Paneldeki ve kilit ekranındaki canlı bildirimler uygulamanın tasarladığı gibi görünür.</string>
     <string name="setting_color_icons_desc">Küçük adada uygulama ve takım simgelerinin renklerini korur.</string>
     <string name="setting_visualizer">Ses dalga biçimi</string>
     <string name="setting_visualizer_desc">Müzik dalga biçimini gerçek ses çıkışına göre hareket ettirir. Kapalıyken bunun yerine yumuşak bir animasyon kullanılır.</string>

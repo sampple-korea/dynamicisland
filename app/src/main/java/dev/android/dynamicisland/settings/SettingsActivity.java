@@ -487,6 +487,7 @@ public final class SettingsActivity extends Activity {
         LinearLayout motion = ui.card(page);
         toggle(motion, R.string.setting_haptics, R.string.setting_haptics_desc, ModuleSettings.KEY_HAPTICS, true);
         toggle(motion, R.string.setting_shade_media, R.string.setting_shade_media_desc, ModuleSettings.KEY_SHADE_MEDIA, true);
+        toggle(motion, R.string.stock_notifications, R.string.stock_notifications_desc, ModuleSettings.KEY_STOCK_NOTIFICATIONS, false);
         if (still) {
             ui.actionRow(motion, getString(R.string.ui_wave_motion), getString(R.string.low_performance_static_wave), null);
         } else {

@@ -7,6 +7,8 @@
     <string name="setting_color_icons">작은 아이콘의 원래 색상 유지</string>
     <string name="setting_shade_media">알림창의 음악 플레이어</string>
     <string name="setting_shade_media_desc">알림창에 아일랜드 음악 카드를 표시합니다.</string>
+    <string name="stock_notifications">알림 원래 모양 유지</string>
+    <string name="stock_notifications_desc">알림창과 잠금 화면의 라이브 알림을 앱이 만든 모양 그대로 표시합니다.</string>
     <string name="setting_color_icons_desc">작은 아일랜드에서 앱·팀 아이콘의 원래 색을 표시합니다.</string>
     <string name="setting_visualizer">오디오 파형</string>
     <string name="setting_visualizer_desc">음악 파형을 실제 오디오 출력으로 구동합니다. 끄면 부드러운 애니메이션을 사용합니다.</string>

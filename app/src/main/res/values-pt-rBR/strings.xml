@@ -7,6 +7,8 @@
     <string name="setting_color_icons">Cores dos ícones compactos originais</string>
     <string name="setting_shade_media">Reprodutor de música na aba</string>
     <string name="setting_shade_media_desc">Exibir o card de música da ilha no painel de notificações.</string>
+    <string name="stock_notifications">Manter a aparência original das notificações</string>
+    <string name="stock_notifications_desc">As notificações ao vivo no painel e na tela de bloqueio ficam como o app as criou.</string>
     <string name="setting_color_icons_desc">Manter as cores dos ícones de aplicativos e equipes na ilha compacta.</string>
     <string name="setting_visualizer">Forma de onda de áudio</string>
     <string name="setting_visualizer_desc">Movimentar a forma de onda de música a partir da saída de áudio real. Desativado usa uma animação suave.</string>

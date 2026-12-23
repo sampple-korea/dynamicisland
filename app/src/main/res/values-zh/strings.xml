@@ -7,6 +7,8 @@
     <string name="setting_color_icons">保留小图标原色</string>
     <string name="setting_shade_media">通知栏音乐播放器</string>
     <string name="setting_shade_media_desc">在通知面板中显示灵动岛音乐卡片。</string>
+    <string name="stock_notifications">保留通知原有样式</string>
+    <string name="stock_notifications_desc">通知面板和锁屏上的实时通知保持应用原本的样式。</string>
     <string name="setting_color_icons_desc">在收起的灵动岛中保留应用和队伍图标的原色。</string>
     <string name="setting_visualizer">音频波形</string>
     <string name="setting_visualizer_desc">根据实际音频输出驱动波形。关闭后使用柔和的动画。</string>

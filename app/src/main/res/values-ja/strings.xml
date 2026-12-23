@@ -7,6 +7,8 @@
     <string name="setting_color_icons">コンパクトアイコンの元の色</string>
     <string name="setting_shade_media">通知パネルの音楽プレーヤー</string>
     <string name="setting_shade_media_desc">通知パネルにアイランドの音楽カードを表示します。</string>
+    <string name="stock_notifications">通知を元の表示のままにする</string>
+    <string name="stock_notifications_desc">通知パネルとロック画面のライブ通知をアプリ本来の表示にします。</string>
     <string name="setting_color_icons_desc">コンパクト表示でアプリやチームの元の色を保ちます。</string>
     <string name="setting_visualizer">音声波形</string>
     <string name="setting_visualizer_desc">実際の音声出力に合わせて波形を動かします。オフでは穏やかなアニメーションを使います。</string>

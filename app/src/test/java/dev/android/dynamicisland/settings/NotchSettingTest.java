@@ -40,4 +40,8 @@ public class NotchSettingTest {
     @Test public void theScoreOptionIsOnTheBehaviorPage() {
         check("behaviorPage", R.string.open_on_score, ModuleSettings.KEY_OPEN_ON_SCORE);
     }
+
+    @Test public void theOriginalNotificationLookIsOnTheBehaviorPage() {
+        check("behaviorPage", R.string.stock_notifications, ModuleSettings.KEY_STOCK_NOTIFICATIONS);
+    }
 }

@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import android.service.notification.StatusBarNotification;
 import de.robv.android.xposed.XC_MethodHook;
 import dev.android.dynamicisland.island.IslandController;
+import dev.android.dynamicisland.settings.ModuleSettings;
 import dev.android.dynamicisland.xposed.Refl;
 import dev.android.dynamicisland.xposed.SafeHook;
 import dev.android.dynamicisland.xposed.XLog;
@@ -364,6 +365,7 @@ public final class HideDuplicated {
      * A group summary that is marked as a live notification (Samsung's ongoing-activity style). System UI folds the
      * live cards of one app (the Google sports matches) into a stack under such a summary; without it they come
      * out of the shade as separate cards. The summary itself is not cancelled, it only leaves the shade list.
+     * With the stock look kept, the stack stays as System UI makes it.
      */
     static boolean isLiveSummary(Notification n) {
         return isSummary(n) && n.extras != null && n.extras.containsKey(EXTRA_ONGOING_STYLE);
@@ -377,7 +379,7 @@ public final class HideDuplicated {
         if (sbn == null || LIVEBRIDGE_PKG.equals(sbn.getPackageName())) {
             return false;
         }
-        if (isLiveSummary(sbn.getNotification())) {
+        if (isLiveSummary(sbn.getNotification()) && !ModuleSettings.stockNotifications()) {
             return true;
         }
         String key = sbn.getKey();

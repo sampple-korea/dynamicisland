@@ -260,6 +260,7 @@ public final class ModuleSettings {
     private static volatile boolean foregroundNotifications;
     private static volatile boolean autoOpenCards;
     private static volatile boolean openOnScore;
+    private static volatile boolean stockNotifications;
     private static volatile int autoOpenS = 4;
     private static volatile boolean experimentalRecovery;
     private static volatile boolean hideBatteryIcon = true;
@@ -807,6 +808,7 @@ public final class ModuleSettings {
             foregroundNotifications = source.getBoolean(KEY_FOREGROUND_NOTIFICATIONS, false);
             autoOpenCards = source.getBoolean(KEY_AUTO_OPEN_CARDS, false);
             openOnScore = source.getBoolean(KEY_OPEN_ON_SCORE, false);
+            stockNotifications = source.getBoolean(KEY_STOCK_NOTIFICATIONS, false);
             autoOpenS = Math.max(2, Math.min(30, source.getInt(KEY_AUTO_OPEN_S, 4)));
             experimentalRecovery = source.getBoolean(KEY_EXPERIMENTAL_RECOVERY, false);
             compactEventIcons = source.getBoolean(KEY_COMPACT_EVENT_ICONS, false);
@@ -849,6 +851,12 @@ public final class ModuleSettings {
     /** The card of a match opens for a moment when its score changes. */
     public static final String KEY_OPEN_ON_SCORE = "open_on_score";
     public static boolean openOnScore() { return openOnScore; }
+    /** Live notifications keep the look their app gave them in the shade and on the lock screen; music has {@link #KEY_SHADE_MEDIA}. */
+    public static final String KEY_STOCK_NOTIFICATIONS = "stock_notifications";
+    public static boolean stockNotifications() {
+        ensureStarted();
+        return stockNotifications;
+    }
     public static long autoOpenMs() { return autoOpenS * 1000L; }
 
     /** Settings-process preview only; does not start the System UI preference reader. */
@@ -1026,7 +1034,7 @@ public final class ModuleSettings {
     private static String lastSwitches;
 
     private static String switchSignature() {
-        return "" + ambientGlow + glowAlbum + glowFollowTheme + glowStrength + "/motion=" + glowMotion + "/musicOnly=" + glowMusicOnly + "/" + glowColour + lowPerformance + "/light=" + stillMusic + staticWaveform + limitFrameRate + stillIcons + foregroundNotifications + autoOpenCards + autoOpenS + "/score=" + openOnScore + experimentalRecovery + compactEventIcons + hideBatteryIcon + accentCustom + accentColor + "/system=" + accentSystem + systemAccent + eventCharging + eventRinger + eventBluetooth + eventToggles + torchPill + "/torchStyle=" + torchStyle + headsUpIsland + allNotifications + silentNotificationCards + systemPopupStyle + progressNotifications + hideProgressOriginals
+        return "" + ambientGlow + glowAlbum + glowFollowTheme + glowStrength + "/motion=" + glowMotion + "/musicOnly=" + glowMusicOnly + "/" + glowColour + lowPerformance + "/light=" + stillMusic + staticWaveform + limitFrameRate + stillIcons + foregroundNotifications + autoOpenCards + autoOpenS + "/score=" + openOnScore + "/stockRows=" + stockNotifications + experimentalRecovery + compactEventIcons + hideBatteryIcon + accentCustom + accentColor + "/system=" + accentSystem + systemAccent + eventCharging + eventRinger + eventBluetooth + eventToggles + torchPill + "/torchStyle=" + torchStyle + headsUpIsland + allNotifications + silentNotificationCards + systemPopupStyle + progressNotifications + hideProgressOriginals
                 + smartRules + privacyIndicator + privacyLocation + privacyInApp + otpCard + otpAutoCopy + thirdPartyCalls + "/incomingCalls=" + incomingCallCards + "/screenRecording=" + screenRecordingCard + visualizer + colorIcons + shadeMedia + cardHeader
                 + "/devices=" + chargingInfo + "/" + chargingStats + "/" + eventHeadset + "/" + headsetStay + "/hotspot=" + hotspotCard + "/unlock=" + unlockNotice + "/" + unlockIconOnly + "/peekProgress=" + peekProgress + "/peekPullButtons=" + peekPullButtons + "/progressForeground=" + progressForeground + "/progressAny=" + progressAny + "/stockCharging=" + stockChargingAnimation + "/" + chargingPercentInRing + "/recordingInput=" + concurrentRecordingInput
                 + "/alwaysVisible=" + alwaysVisible + "/notch=" + notchStyle + "/popup=" + popupSeconds + "/chargingText=" + chargingText + "/swipeUpHides=" + swipeUpHides + "/swipeDownOpens=" + swipeDownOpens + "/iMotion=" + iMode + "/material=" + materialStyle + "/roundness=" + customCardRoundness + "/" + cardCornerRadiusDp + "/outline=" + pillOutlineMode + "/blur=" + transitionBlurMode + "/" + appFilter.onlyListed() + appFilter.size();
@@ -1035,7 +1043,7 @@ public final class ModuleSettings {
     /** One line in the event log whenever the values the module runs on differ from the last read. */
     private static void logChanges(SharedPreferences source) {
         String now = "glow=" + ambientGlow + "/" + glowAlbum + "/" + glowFollowTheme + "/" + glowStrength + "/" + glowColour + "/motion=" + glowMotion + "/musicOnly=" + glowMusicOnly + " lowPerformance=" + lowPerformance + " haptics=" + haptics + " legacyAnimation=" + legacyAnimation + " speed=" + Math.round(dev.android.dynamicisland.island.graphics.Spring.pace() * 100) + " visualizer=" + visualizer + " cardHeader=" + cardHeader
-                + " recovery=" + experimentalRecovery + " foregroundNotifications=" + foregroundNotifications + " autoOpen=" + autoOpenCards + " openOnScore=" + openOnScore + " notch=" + notchStyle + " customAccent=" + accentCustom + " hideBattery=" + hideBatteryIcon + " systemPopupStyle=" + systemPopupStyle + " headsUpIsland=" + headsUpIsland + " progress=" + progressNotifications + " hideOriginals=" + hideProgressOriginals
+                + " recovery=" + experimentalRecovery + " foregroundNotifications=" + foregroundNotifications + " autoOpen=" + autoOpenCards + " openOnScore=" + openOnScore + " stockNotifications=" + stockNotifications + " notch=" + notchStyle + " customAccent=" + accentCustom + " hideBattery=" + hideBatteryIcon + " systemPopupStyle=" + systemPopupStyle + " headsUpIsland=" + headsUpIsland + " progress=" + progressNotifications + " hideOriginals=" + hideProgressOriginals
                 + " smartRules=" + smartRules + " otp=" + otpCard + "/" + otpAutoCopy + " calls3p=" + thirdPartyCalls + " incomingCalls=" + incomingCallCards + " screenRecording=" + screenRecordingCard + " peekPullButtons=" + peekPullButtons
                 + " privacy=" + privacyIndicator + "/" + privacyLocation + " events=" + eventCharging + "/" + eventRinger + "/" + eventBluetooth
                 + " pill=" + pillAnchor + "/" + pillXDp + "/" + pillYDp + " size=" + pillHPct + "/" + pillMinWDp + "/" + pillMaxWDp + "/" + keepPillWidth + " hole=" + holeMode + "/" + holeDDp + "/" + holeXDp + "/" + holeYDp + " pausedS=" + pausedTimeoutS + " collapseS=" + autoCollapseS + " rules=" + rulesConfig.revision

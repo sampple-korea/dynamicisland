@@ -5,6 +5,7 @@ import android.view.ViewGroup;
 import de.robv.android.xposed.XC_MethodHook;
 import dev.android.dynamicisland.island.IslandController;
 import dev.android.dynamicisland.island.model.IslandItem;
+import dev.android.dynamicisland.settings.ModuleSettings;
 import dev.android.dynamicisland.xposed.Refl;
 import dev.android.dynamicisland.xposed.SafeHook;
 import dev.android.dynamicisland.xposed.XLog;
@@ -15,7 +16,7 @@ import dev.android.dynamicisland.xposed.XLog;
  * the island. This class installs the System UI hooks; the per-row bookkeeping lives in
  * {@link CardRowState}. Everything is main-thread only. If anything about the System UI row layout is
  * not as expected, the stock content is restored ({@link CardRowState#restore}) and the stock
- * notification shows.
+ * notification shows. The user can also keep the stock look ({@link ModuleSettings#stockNotifications}).
  */
 public final class ShadeLiveCards {
     private static final String ROW_PACKAGE = "com.android.systemui.statusbar.notification.row.";
@@ -202,8 +203,9 @@ public final class ShadeLiveCards {
         // AsyncInflationTask reconciles the row after the reapply scope has finished.
         if (previous == null && CardRowState.exposedIn(layout) != null) return;
         IslandController controller = IslandController.get();
-        boolean show = item != null && (controller == null || !controller.isShownAsCard(item))
-                && !(dev.android.dynamicisland.settings.ModuleSettings.systemPopupStyle()
+        boolean show = item != null && !ModuleSettings.stockNotifications()
+                && (controller == null || !controller.isShownAsCard(item))
+                && !(ModuleSettings.systemPopupStyle()
                     && Boolean.TRUE.equals(Refl.get(layout, "mIsHeadsUp")));
         if (show && !settingsChanged && previous != null && previous.canReuse(key)) {
             previous.refresh(item);

@@ -7,6 +7,8 @@
     <string name="setting_color_icons">Исходные цвета компактных значков</string>
     <string name="setting_shade_media">Музыкальный плеер в шторке</string>
     <string name="setting_shade_media_desc">Показывать музыкальную карточку острова в шторке.</string>
+    <string name="stock_notifications">Исходный вид уведомлений</string>
+    <string name="stock_notifications_desc">Живые уведомления в шторке и на экране блокировки выглядят так, как их сделало приложение.</string>
     <string name="setting_color_icons_desc">Сохранять цвета приложений и команд в свёрнутом острове.</string>
     <string name="setting_visualizer">Звуковая волна</string>
     <string name="setting_visualizer_desc">Двигать волну по реальному звуку. Если выключено, используется плавная анимация.</string>

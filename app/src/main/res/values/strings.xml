@@ -13,6 +13,8 @@
     <string name="setting_color_icons">Original compact icon colours</string>
     <string name="setting_shade_media">Music player in the shade</string>
     <string name="setting_shade_media_desc">Show the island music card in the notification panel.</string>
+    <string name="stock_notifications">Keep notifications\' original look</string>
+    <string name="stock_notifications_desc">Live notifications in the panel and on the lock screen look the way their app made them.</string>
     <string name="setting_color_icons_desc">Keep app and team icon colours in the compact island.</string>
     <string name="setting_visualizer">Audio waveform</string>
     <string name="setting_visualizer_desc">Drive the music waveform from the real audio output. Off uses a gentle animation instead.</string>
