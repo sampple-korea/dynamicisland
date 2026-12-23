@@ -79,6 +79,7 @@ These pictures are drawn by the app's own drawing code on a mock phone in the te
 - **Foldables.** **Island position and size → Foldable screens** keeps a separate position and camera calibration for the inner screen.
 - **Animation speed.** **Appearance → Animation speed** plays every island movement at 50 to 200 percent of its designed speed, and the preview above replays at the new speed. Sound bars and the flashlight slider under your finger keep their own pace.
 - **Notch style.** **Appearance → Notch style** (off by default) draws the small pill hanging from the top edge, flat on top and rounded below, to blend with a teardrop notch. Not used in iMotion.
+- **Live matches.** When the score of a sports live notification changes, the digits that changed roll. **Behavior → Open the card when the score changes** (off by default) also opens the match card for about 5 seconds.
 
 ### Live notifications (Samsung ongoing activities)
 

@@ -14,7 +14,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
-/** The notch style can be switched on in the app, and is off until then (#6). */
+/** The notch style (#6) and the score option (#72) can be switched on in the app, and are off until then. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, qualifiers = "ko-rKR-w360dp-h800dp-xxhdpi")
 public class NotchSettingTest {
@@ -35,5 +35,9 @@ public class NotchSettingTest {
 
     @Test public void theNotchStyleIsOnTheAppearancePage() {
         check("displayPage", R.string.notch_style, ModuleSettings.KEY_NOTCH_STYLE);
+    }
+
+    @Test public void theScoreOptionIsOnTheBehaviorPage() {
+        check("behaviorPage", R.string.open_on_score, ModuleSettings.KEY_OPEN_ON_SCORE);
     }
 }

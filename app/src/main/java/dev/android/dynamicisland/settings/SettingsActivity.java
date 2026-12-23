@@ -500,6 +500,7 @@ public final class SettingsActivity extends Activity {
         Switch auto = toggle(timing, R.string.auto_open_cards, R.string.auto_open_cards_desc, ModuleSettings.KEY_AUTO_OPEN_CARDS, false);
         TextView automatic = secondsRow(timing, R.string.ui_auto_open_time, ModuleSettings.KEY_AUTO_OPEN_S, 4, AUTO_COLLAPSE_CHOICES);
         dependent(auto, (View) automatic.getParent().getParent());
+        toggle(timing, R.string.open_on_score, R.string.open_on_score_desc, ModuleSettings.KEY_OPEN_ON_SCORE, false);
         secondsRow(timing, R.string.setting_auto_collapse, ModuleSettings.KEY_AUTO_COLLAPSE_S, ModuleSettings.DEF_AUTO_COLLAPSE_S, AUTO_COLLAPSE_CHOICES);
         secondsRow(timing, R.string.setting_paused_timeout, ModuleSettings.KEY_PAUSED_TIMEOUT_S, ModuleSettings.DEF_PAUSED_TIMEOUT_S, PAUSED_CHOICES);
     }

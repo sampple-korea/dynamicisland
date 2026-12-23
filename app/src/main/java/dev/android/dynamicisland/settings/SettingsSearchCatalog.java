@@ -149,6 +149,7 @@ final class SettingsSearchCatalog {
         add(Route.BEHAVIOR,R.string.ui_wave_motion,R.string.setting_visualizer_desc,R.string.search_terms_waveform,0,R.string.ui_wave_audio,R.string.ui_wave_demo);
         add(Route.BEHAVIOR,R.string.auto_open_cards,R.string.auto_open_cards_desc,R.string.search_terms_timing,0);
         add(Route.BEHAVIOR,R.string.ui_auto_open_time,0,R.string.search_terms_timing,R.string.auto_open_cards);
+        add(Route.BEHAVIOR,R.string.open_on_score,R.string.open_on_score_desc,R.string.search_terms_score,0);
         add(Route.BEHAVIOR,R.string.setting_auto_collapse,0,R.string.search_terms_timing,0);
         add(Route.BEHAVIOR,R.string.setting_paused_timeout,0,R.string.search_terms_paused,0);
         add(Route.APPEARANCE,R.string.anim_title,R.string.anim_sum,R.string.search_terms_animation,0,R.string.anim_new,R.string.anim_legacy,R.string.imode_title,R.string.imode_desc);

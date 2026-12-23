@@ -146,6 +146,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
     }
 
     private final AutoOpenCards autoOpenCards = new AutoOpenCards();
+    private final ScoreOpens scoreOpens = new ScoreOpens();
     /** Prepared for review only: deliberately has no preference key or settings control. */
     private static final boolean ENABLE_SOURCE_PEEKS = false;
     private final SourcePeekRequests sourcePeekRequests = ENABLE_SOURCE_PEEKS ? new SourcePeekRequests() : null;
@@ -669,6 +670,12 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
             }
             IslandItem nextCard = autoOpenCards.next(shape.shown, ModuleSettings.autoOpenCards(), now);
             if (nextCard != null && !view.isExpanded() && view.canPeek() && view.peek(nextCard, ModuleSettings.autoOpenMs())) autoOpenCards.opened(nextCard);
+            IslandItem scored = scoreOpens.next(shape.shown, ModuleSettings.openOnScore(), now);
+            if (scored != null) {
+                // a match whose card is open already shows the new score there
+                if (view.isShowingCard(scored)) scoreOpens.opened(scored);
+                else if (!view.isExpanded() && view.canPeek() && view.peek(scored, ScoreOpens.SHOW_MS)) scoreOpens.opened(scored);
+            }
             logItemChanges(shape);
             Diagnostics.fact("islands", shape.shown.size() + " shown, " + shape.bubbled.size() + " minimized");
             Diagnostics.publish(ctx);

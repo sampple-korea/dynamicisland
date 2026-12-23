@@ -251,15 +251,17 @@ public final class CompactContent extends Content {
             Paint.FontMetrics fm = metrics;
             owner.trailPaint.getFontMetrics(fm);
             float baseline = midY - ((fm.ascent + fm.descent) / 2.0f);
-            c.drawText(scoreA, leftLogoX + lead + owner.innerGap, baseline, owner.trailPaint);
-            c.drawText(scoreB, (rightLogoX - owner.innerGap) - owner.trailPaint.measureText(scoreB), baseline, owner.trailPaint);
+            owner.scores().drawSide(c, item, ScoreRolls.PILL, true, scoreA, owner.trailPaint, leftLogoX + lead + owner.innerGap, baseline);
+            owner.scores().drawSide(c, item, ScoreRolls.PILL, false, scoreB, owner.trailPaint,
+                    (rightLogoX - owner.innerGap) - owner.trailPaint.measureText(scoreB), baseline);
             return;
         }
         if (trailText != null) {
             owner.trailPaint.setColor(Colors.withAlpha(Colors.WHITE, alpha));
             Paint.FontMetrics fm = metrics;
             owner.trailPaint.getFontMetrics(fm);
-            c.drawText(trailText, (rightLogoX - owner.innerGap) - scoreW, midY - ((fm.ascent + fm.descent) / 2.0f), owner.trailPaint);
+            owner.scores().drawWhole(c, item, ScoreRolls.PILL, trailText, owner.trailPaint,
+                    (rightLogoX - owner.innerGap) - scoreW, midY - ((fm.ascent + fm.descent) / 2.0f));
         }
     }
 }

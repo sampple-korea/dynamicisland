@@ -133,9 +133,7 @@ final class DigitClock {
         }
         Paint.FontMetrics fm = metrics;
         paint.getFontMetrics(fm);
-        float travel = (fm.descent - fm.ascent) * 0.8f;
         float dir = countDown ? -1.0f : 1.0f;
-        int baseAlpha = paint.getAlpha();
         float digit = digitCell(paint);
         float x = left;
         for (int i = 0; i < text.length(); i++) {
@@ -149,19 +147,34 @@ final class DigitClock {
                 c.drawText(text, i, i + 1, gx, baseline, paint);
                 continue;
             }
-            int save = c.save();
-            c.clipRect(x - (1.2f * cell), fm.ascent + baseline, x + (0.2f * cell), fm.descent + baseline);
-            // the old digit leaves in the direction of travel while the new one overshoots into place
-            float out = easeInOut(Math.min(1.0f, 1.25f * p));
-            float oldX = (x - cell) + ((cell - paint.measureText(String.valueOf(roll.from[i]))) / 2.0f);
-            paint.setAlpha(Math.round(baseAlpha * (1.0f - out)));
-            c.drawText(String.valueOf(roll.from[i]), oldX, baseline - ((dir * out) * travel), paint);
-            float in = easeOutBack(p);
-            paint.setAlpha(Math.round(baseAlpha * clamp01(1.8f * p)));
-            c.drawText(text, i, i + 1, gx, ((1.0f - in) * dir * travel) + baseline, paint);
-            paint.setAlpha(baseAlpha);
-            c.restoreToCount(save);
+            drawRoll(c, paint, fm, roll.from[i], text, i, gx, x - cell, cell, baseline, dir, p);
         }
+    }
+
+    /**
+     * One digit on its way: {@code from} leaves and the character of {@code text} at {@code index} arrives.
+     *
+     * @param glyphX where the new character is drawn, inside the cell that starts at {@code cellLeft}
+     * @param dir 1 rolls up, -1 down
+     * @param p progress of the roll, 0..1
+     */
+    static void drawRoll(Canvas c, Paint paint, Paint.FontMetrics fm, char from, String text, int index,
+            float glyphX, float cellLeft, float cell, float baseline, float dir, float p) {
+        float travel = (fm.descent - fm.ascent) * 0.8f;
+        int baseAlpha = paint.getAlpha();
+        int save = c.save();
+        c.clipRect(cellLeft - (0.2f * cell), fm.ascent + baseline, cellLeft + (1.2f * cell), fm.descent + baseline);
+        // the old digit leaves in the direction of travel while the new one overshoots into place
+        float out = easeInOut(Math.min(1.0f, 1.25f * p));
+        String old = String.valueOf(from);
+        float oldX = cellLeft + ((cell - paint.measureText(old)) / 2.0f);
+        paint.setAlpha(Math.round(baseAlpha * (1.0f - out)));
+        c.drawText(old, oldX, baseline - ((dir * out) * travel), paint);
+        float in = easeOutBack(p);
+        paint.setAlpha(Math.round(baseAlpha * clamp01(1.8f * p)));
+        c.drawText(text, index, index + 1, glyphX, ((1.0f - in) * dir * travel) + baseline, paint);
+        paint.setAlpha(baseAlpha);
+        c.restoreToCount(save);
     }
 
     /** The roll state for {@code key}; a new one starts fully settled on {@code text}. */

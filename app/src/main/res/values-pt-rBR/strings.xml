@@ -338,6 +338,8 @@
     <string name="setting_peek_progress_desc">Exibir a barra de progresso própria da notificação em seu card.</string>
     <string name="auto_open_cards">Abrir novos cards de atividade</string>
     <string name="auto_open_cards_desc">Exibir brevemente novos cards de atividade. Atualizações não reabrem os cards.</string>
+    <string name="open_on_score">Abrir o card quando o placar mudar</string>
+    <string name="open_on_score_desc">Durante uma partida ao vivo, o card dela abre por cerca de 5 segundos sempre que o placar muda.</string>
     <string name="group_recovery">Solução de problemas</string>
     <string name="experimental_recovery">Recuperação experimental de notificações</string>
     <string name="experimental_recovery_desc">Ative apenas se notificações ou atividades estiverem faltando. Usa tratamento alternativo de notificações da One UI 8, incluindo notificações do app aberto, resumos de grupos e detecção ampla de atividades. Ignora o filtro de notificações do app aberto. Desativado por padrão.</string>
@@ -651,6 +653,7 @@
     <string name="search_terms_performance">desempenho lag lento engasgo FPS consumo de bateria economia de energia baixo custo</string>
     <string name="search_terms_haptics">háptico hápticos vibração vibrar feedback toque</string>
     <string name="search_terms_timing">tempo tempo limite duração segundos fechar abrir automático recolher dispensar</string>
+    <string name="search_terms_score">esporte esportes placar gol partida jogo futebol basquete ao vivo</string>
     <string name="search_terms_paused">música pausada pausa parada parar manter desaparecer retenção sessão</string>
     <string name="search_terms_animation">animação animações expandir recolher transição mola movimento velocidade</string>
     <string name="search_terms_colour">cor cor tema tom destaque paleta saturação</string>

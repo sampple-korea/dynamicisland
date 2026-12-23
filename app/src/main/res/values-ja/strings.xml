@@ -338,6 +338,8 @@
     <string name="setting_peek_progress_desc">通知に進捗バーがあるとき、カードにも表示します（送信・アップロード）。</string>
     <string name="auto_open_cards">新しい活動カードを自動で開く</string>
     <string name="auto_open_cards_desc">新しいアクティビティを一時表示します。更新では再表示しません。</string>
+    <string name="open_on_score">スコアが変わったらカードを開く</string>
+    <string name="open_on_score_desc">試合中にスコアが変わるたびに、試合のカードを約5秒間開きます。</string>
     <string name="group_recovery">トラブルシューティング</string>
     <string name="experimental_recovery">通知の互換性回復・実験機能</string>
     <string name="experimental_recovery_desc">通知やアクティビティが表示されない場合のみ有効にしてください。使用中のアプリやグループ要約の通知、標準バナーの処理をOne UI 8の代替方式に切り替え、検出範囲を広げます。使用中のアプリの通知を除外する設定より優先されます。初期設定はオフです。</string>
@@ -654,6 +656,7 @@
     <string name="search_terms_performance">性能 パフォーマンス 低スペック 遅い カクつき フレーム 省電力</string>
     <string name="search_terms_haptics">触覚 ハプティクス 振動 バイブ フィードバック</string>
     <string name="search_terms_timing">時間 秒 維持 自動 開く 閉じる 折りたたみ 消える</string>
+    <string name="search_terms_score">スポーツ スコア 得点 ゴール 試合 サッカー 野球 バスケ ライブ</string>
     <string name="search_terms_paused">音楽 一時停止 停止 止める 維持 消える セッション</string>
     <string name="search_terms_animation">アニメーション 展開 折りたたみ 切り替え バネ 動き 速度</string>
     <string name="search_terms_colour">色 カラー テーマ アクセント 色合い パレット 彩度</string>

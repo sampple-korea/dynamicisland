@@ -338,6 +338,8 @@
     <string name="setting_peek_progress_desc">알림에 진행 바가 있으면 카드에도 보여 줍니다(전송, 업로드).</string>
     <string name="auto_open_cards">새 활동 카드 자동 펼침</string>
     <string name="auto_open_cards_desc">새 활동 카드를 잠시 엽니다. 내용 갱신으로 다시 열리지 않습니다.</string>
+    <string name="open_on_score">점수가 바뀌면 카드 펼침</string>
+    <string name="open_on_score_desc">경기 중 점수가 바뀔 때마다 경기 카드를 약 5초 동안 엽니다.</string>
     <string name="group_recovery">문제 해결</string>
     <string name="experimental_recovery">알림 호환성 복구 · 실험</string>
     <string name="experimental_recovery_desc">알림이나 활동이 누락될 때만 켜세요. 사용 중인 앱·묶음 요약 알림 수신과 기본 배너 처리를 One UI 8 대체 방식으로 전환하고 활동 감지 범위를 넓힙니다. 사용 중인 앱 알림 제외 설정보다 우선하며 기본값은 꺼짐입니다.</string>
@@ -654,6 +656,7 @@
     <string name="search_terms_performance">성능 저사양 느림 버벅임 끊김 렉 프레임 배터리 소모 절전</string>
     <string name="search_terms_haptics">햅틱 진동 터치 피드백 촉각</string>
     <string name="search_terms_timing">시간 타이머 초 유지 자동 열기 닫기 접기 사라짐</string>
+    <string name="search_terms_score">스포츠 점수 골 득점 경기 축구 야구 농구 실시간</string>
     <string name="search_terms_paused">노래 음악 일시정지 정지 멈춤 멈추면 멈췄을때 중지 유지 사라짐 세션</string>
     <string name="search_terms_animation">애니메이션 에니메이션 펼치기 확장 접기 축소 전환 탄성 스프링 움직임 속도</string>
     <string name="search_terms_colour">색 색상 색감 컬러 테마 강조색 틴트 팔레트 채도</string>

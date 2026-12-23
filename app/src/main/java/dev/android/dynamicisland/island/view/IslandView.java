@@ -156,6 +156,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
     private final Waveform waveform;
     private final RecordingWaveform recordingWaveform;
     private final DigitClock clock;
+    private final ScoreRolls scores;
     private final ButtonPress buttons = new ButtonPress();
     private final IconPainter icons;
     private final RemoteCards remote;
@@ -221,6 +222,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
         waveform = new Waveform(metrics);
         recordingWaveform = new RecordingWaveform(this.host.recordingAudio());
         clock = new DigitClock(this);
+        scores = new ScoreRolls(this);
         icons = new IconPainter(metrics, paints, waveform, recordingWaveform, clock, mediaFx, tmpRect, barClip);
         remote = new RemoteCards(this, shapes, scene);
         bodies = new BodyFactory(this, remote);
@@ -240,6 +242,10 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
 
     BodyFactory bodies() {
         return bodies;
+    }
+
+    ScoreRolls scores() {
+        return scores;
     }
 
     ButtonPress buttons() {
@@ -645,6 +651,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
      *             direction the pill content slides and the island appears or disappears in
      */
     public void setItems(List<IslandItem> list, int hint) {
+        scores.update(scene.items, list);
         director.update(list, hint);
     }
 
@@ -1120,7 +1127,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
             need |= runningStopwatch(main.content.item) || (main.content.item.isMedia && mediaFx.animating(main.content.item))
                     || iconPlaying(main.content.item);
         }
-        need |= clock.rolling();
+        need |= clock.rolling() || scores.rolling();
         if (bubble != null) {
             IslandItem it = bubble.content.item;
             need |= it.pulsingDot || runningStopwatch(it) || (it.isMedia && mediaFx.animating(it)) || iconPlaying(it);
@@ -1315,6 +1322,11 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
     /** Draws a time string, rolling each digit that changed vertically (down for countdowns). */
     public void drawTime(Canvas c, String key, String text, Paint paint, float left, float baseline, boolean countDown) {
         clock.draw(c, key, text, paint, left, baseline, countDown);
+    }
+
+    /** Draws the score of a match on its card; the digits of a score that just changed roll. */
+    public void drawCardScore(Canvas c, IslandItem item, String text, Paint paint, float left, float baseline) {
+        scores.drawWhole(c, item, ScoreRolls.CARD, text, paint, left, baseline);
     }
 
     public void drawLeadingMono(Canvas c, IslandItem item, float left, float midY, float size, float alpha) {

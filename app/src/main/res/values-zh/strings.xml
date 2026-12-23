@@ -338,6 +338,8 @@
     <string name="setting_peek_progress_desc">通知带有进度条时，在卡片上也显示（发送、上传）。</string>
     <string name="auto_open_cards">自动展开新活动卡片</string>
     <string name="auto_open_cards_desc">短暂展开新活动卡片，内容更新不会再次展开。</string>
+    <string name="open_on_score">比分变化时展开卡片</string>
+    <string name="open_on_score_desc">比赛进行中，每次比分变化时将比赛卡片展开约 5 秒。</string>
     <string name="group_recovery">故障排除</string>
     <string name="experimental_recovery">通知兼容性恢复·实验功能</string>
     <string name="experimental_recovery_desc">仅在通知或活动缺失时启用。切换到 One UI 8 的替代通知处理方式，接收当前应用和分组摘要通知，调整系统横幅处理并扩大活动检测范围。优先于排除当前应用通知的设置。默认关闭。</string>
@@ -654,6 +656,7 @@
     <string name="search_terms_performance">性能 低配 卡顿 缓慢 帧率 耗电 省电</string>
     <string name="search_terms_haptics">触感 触觉 振动 反馈 震动</string>
     <string name="search_terms_timing">时间 秒 保留 自动 展开 关闭 收起 消失</string>
+    <string name="search_terms_score">体育 比分 得分 进球 比赛 足球 篮球 实时</string>
     <string name="search_terms_paused">音乐 暂停 停止 保留 消失 会话</string>
     <string name="search_terms_animation">动画 展开 收起 过渡 弹簧 动态 速度</string>
     <string name="search_terms_colour">颜色 色彩 主题 强调色 色调 调色板 饱和度</string>

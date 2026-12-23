@@ -338,6 +338,8 @@
     <string name="setting_peek_progress_desc">Показывать полосу прогресса из уведомления.</string>
     <string name="auto_open_cards">Автоматически открывать новые карточки</string>
     <string name="auto_open_cards_desc">Ненадолго открывать новые активности. Обновления не открывают их снова.</string>
+    <string name="open_on_score">Открывать карточку при изменении счёта</string>
+    <string name="open_on_score_desc">Во время матча его карточка открывается примерно на 5 секунд при каждом изменении счёта.</string>
     <string name="group_recovery">Устранение неполадок</string>
     <string name="experimental_recovery">Восстановление уведомлений · эксперимент</string>
     <string name="experimental_recovery_desc">Включайте только при пропуске уведомлений или событий. Использует альтернативную обработку One UI 8 для уведомлений открытого приложения, сводок групп и системных баннеров, расширяет обнаружение событий. Имеет приоритет над исключением уведомлений открытого приложения. По умолчанию выключено.</string>
@@ -654,6 +656,7 @@
     <string name="search_terms_performance">производительность тормозит лаги медленно рывки кадры энергосбережение слабый</string>
     <string name="search_terms_haptics">вибрация тактильный отклик касание</string>
     <string name="search_terms_timing">время таймаут длительность секунды автоматически открыть закрыть свернуть исчезать</string>
+    <string name="search_terms_score">спорт счёт гол матч игра футбол баскетбол хоккей</string>
     <string name="search_terms_paused">музыка пауза остановка сохранить исчезает удержание сеанс</string>
     <string name="search_terms_animation">анимация раскрыть свернуть переход пружина движение скорость</string>
     <string name="search_terms_colour">цвет окраска тема оттенок акцент палитра насыщенность</string>

@@ -228,7 +228,7 @@ public final class LiveBody extends CardBody {
                 String text = TextUtils.ellipsize(score, owner.bigTimePaint, room, TextUtils.TruncateAt.END).toString();
                 Paint.FontMetrics fm = owner.bigTimePaint.getFontMetrics();
                 float tw = owner.bigTimePaint.measureText(text);
-                c.drawText(text, ((w / 2.0f) + x) - (tw / 2.0f), midY - ((fm.ascent + fm.descent) / 2.0f), owner.bigTimePaint);
+                owner.drawCardScore(c, item, text, owner.bigTimePaint, ((w / 2.0f) + x) - (tw / 2.0f), midY - ((fm.ascent + fm.descent) / 2.0f));
             }
         }
         float left = pad + x;
