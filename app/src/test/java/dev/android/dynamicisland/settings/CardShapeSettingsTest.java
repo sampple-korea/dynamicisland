@@ -27,7 +27,7 @@ public class CardShapeSettingsTest {
         assertFalse(ModuleSettings.customCardRoundness());
         assertNull(cornerSlider(activity));
         SettingsRenderTest.render(activity,"settings_ko_cardCorners_default");
-        find(activity.page(),Switch.class).toggle();
+        cornerSwitch(activity).toggle();
         SeekBar slider=cornerSlider(activity);
         assertNotNull(slider);
         SeekBar.OnSeekBarChangeListener listener=ReflectionHelpers.getField(slider,"mOnSeekBarChangeListener");
@@ -37,11 +37,16 @@ public class CardShapeSettingsTest {
         activity.refresh();
         assertEquals(40,cornerSlider(activity).getProgress());
         SettingsRenderTest.render(activity,"settings_ko_cardCorners_custom");
-        find(activity.page(),Switch.class).toggle();
+        cornerSwitch(activity).toggle();
         ModuleSettings.configurePreview(prefs); assertFalse(ModuleSettings.customCardRoundness());
         assertEquals(40,prefs.getInt(ModuleSettings.KEY_CARD_CORNER_RADIUS_DP,0)); // keep the user's value while off
         prefs.edit().clear().commit();ModuleSettings.configurePreview(prefs);
     }
+    /** The custom corners switch, not the notch style one above it. */
+    private Switch cornerSwitch(SettingsActivity activity) {
+        return find(activity.page().findViewWithTag(activity.getString(R.string.card_roundness_custom)),Switch.class);
+    }
+
     /** The corner radius slider, not the animation speed one on the same page. */
     private SeekBar cornerSlider(SettingsActivity activity) {
         View box=activity.page().findViewWithTag(activity.getString(R.string.card_roundness));

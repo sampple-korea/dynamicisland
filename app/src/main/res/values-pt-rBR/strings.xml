@@ -532,7 +532,7 @@
     <string name="pill_outline">Borda da pílula</string>
     <string name="pill_outline_desc">Exibe borda automaticamente apenas quando o contraste entre a pílula e o fundo real for baixo.</string>
     <string name="notch_style">Estilo do entalhe (Notch)</string>
-    <string name="notch_style_desc">Desenha a pílula pequena presa à borda superior da tela, reta em cima e arredondada embaixo, combinando com o entalhe. Não usado no iMotion.</string>
+    <string name="notch_style_desc">Prende a pílula pequena à borda superior da tela, como um entalhe. Não usado no iMotion.</string>
     <string name="pill_outline_auto">Automático</string>
     <string name="pill_outline_always">Sempre</string>
     <string name="pill_outline_none">Nenhum</string>

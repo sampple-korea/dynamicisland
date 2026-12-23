@@ -541,7 +541,7 @@
     <string name="pill_outline">Pill outline</string>
     <string name="pill_outline_desc">Auto shows an outline only when contrast between the pill and the actual background is low.</string>
     <string name="notch_style">Notch style</string>
-    <string name="notch_style_desc">Draw the small pill hanging from the top edge of the screen, flat on top and rounded below, to blend with a notch. Not used in iMotion.</string>
+    <string name="notch_style_desc">Hang the small pill from the top edge of the screen, like a notch. Not used in iMotion.</string>
     <string name="pill_outline_auto">Auto</string>
     <string name="pill_outline_always">Always</string>
     <string name="pill_outline_none">None</string>

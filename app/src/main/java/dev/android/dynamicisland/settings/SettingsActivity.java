@@ -431,6 +431,7 @@ public final class SettingsActivity extends Activity {
                 ModuleSettings.readPillOutlineMode(prefs), LivePreview.RING,
                 selected -> prefs.edit().putInt(ModuleSettings.KEY_PILL_OUTLINE, selected).apply());
         ui.note(page, getString(R.string.pill_outline_desc));
+        previewToggle(ui.card(page), R.string.notch_style, R.string.notch_style_desc, ModuleSettings.KEY_NOTCH_STYLE, false);
         ui.category(page, getString(R.string.group_card), getString(R.string.desc_card));
         LinearLayout cards = ui.card(page);
         new CardShapeScreen(this, ui, prefs).addTo(cards);

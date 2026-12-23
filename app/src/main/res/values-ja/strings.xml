@@ -532,7 +532,7 @@
     <string name="pill_outline">カプセルの輪郭線</string>
     <string name="pill_outline_desc">自動では、カプセルと実際の背景のコントラストが低い場合にのみ輪郭線を表示します。</string>
     <string name="notch_style">ノッチスタイル</string>
-    <string name="notch_style_desc">小さなピルを画面上端から下がる形（上は平ら、下だけ丸く）で描き、ノッチになじませます。iMotionでは使われません。</string>
+    <string name="notch_style_desc">小さなピルを画面上端から下がるノッチ形で描きます。iMotionでは使われません。</string>
     <string name="pill_outline_auto">自動</string>
     <string name="pill_outline_always">常に表示</string>
     <string name="pill_outline_none">なし</string>

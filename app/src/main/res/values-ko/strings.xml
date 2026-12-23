@@ -532,7 +532,7 @@
     <string name="pill_outline">알약 외곽선</string>
     <string name="pill_outline_desc">자동은 알약과 실제 배경의 대비가 낮을 때만 외곽선을 표시합니다.</string>
     <string name="notch_style">노치 스타일</string>
-    <string name="notch_style_desc">작은 알약을 화면 위쪽 가장자리에 매달린 모양(윗면 평평, 아래만 둥글게)으로 그려 노치와 어우러지게 합니다. iMotion에서는 쓰이지 않습니다.</string>
+    <string name="notch_style_desc">작은 알약을 화면 위쪽에 매달린 노치 모양으로 그립니다. iMotion에서는 쓰이지 않습니다.</string>
     <string name="pill_outline_auto">자동</string>
     <string name="pill_outline_always">항상</string>
     <string name="pill_outline_none">없음</string>

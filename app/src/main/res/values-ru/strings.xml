@@ -532,7 +532,7 @@
     <string name="pill_outline">Контур капсулы</string>
     <string name="pill_outline_desc">В режиме «Авто» контур виден только при низком контрасте между капсулой и фактическим фоном.</string>
     <string name="notch_style">Стиль выреза</string>
-    <string name="notch_style_desc">Малая «таблетка» свисает с верхнего края экрана: плоский верх, скруглённый низ, чтобы слиться с вырезом. В iMotion не используется.</string>
+    <string name="notch_style_desc">Малая «таблетка» свисает с верхнего края, как вырез. В iMotion не используется.</string>
     <string name="pill_outline_auto">Авто</string>
     <string name="pill_outline_always">Всегда</string>
     <string name="pill_outline_none">Нет</string>

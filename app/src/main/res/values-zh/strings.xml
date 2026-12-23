@@ -532,7 +532,7 @@
     <string name="pill_outline">胶囊轮廓线</string>
     <string name="pill_outline_desc">自动模式仅在胶囊与实际背景的对比度较低时显示轮廓线。</string>
     <string name="notch_style">刘海样式</string>
-    <string name="notch_style_desc">将小药丸绘制成从屏幕上边缘垂下的形状（顶部平直，仅下方圆角），与刘海融为一体。iMotion 中不适用。</string>
+    <string name="notch_style_desc">将小药丸绘制成从屏幕上边缘垂下的刘海形状。iMotion 中不适用。</string>
     <string name="pill_outline_auto">自动</string>
     <string name="pill_outline_always">始终</string>
     <string name="pill_outline_none">无</string>
