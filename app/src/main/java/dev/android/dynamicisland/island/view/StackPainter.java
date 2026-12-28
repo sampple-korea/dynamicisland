@@ -16,6 +16,7 @@ import dev.android.dynamicisland.island.graphics.Colors;
 import dev.android.dynamicisland.island.graphics.Easing;
 import dev.android.dynamicisland.island.graphics.Metaball;
 import dev.android.dynamicisland.island.view.card.CardBody;
+import dev.android.dynamicisland.island.view.card.HeadphoneBody;
 import dev.android.dynamicisland.island.view.card.RemoteBody;
 import dev.android.dynamicisland.settings.ModuleSettings;
 import dev.android.dynamicisland.xposed.XLog;
@@ -242,6 +243,17 @@ final class StackPainter {
         }
     }
 
+    private final RectF batteryFlightBounds = new RectF();
+
+    void drawBatteryHandoffs(Canvas canvas, long now) {
+        for (int i = scene.cards.size() - 1; i >= 0; i--) {
+            Card card = scene.cards.get(i);
+            if (!BatteryHandoff.active(card, now)) continue;
+            shapes.card(card, batteryFlightBounds);
+            card.batteryHandoff.draw(canvas, card, batteryFlightBounds, now);
+        }
+    }
+
     /** Draws one card whose rectangle {@code r} was already computed. */
     void drawCard(Canvas canvas, Card c, RectF r, long t, float opening) {
         int save=canvas.save();
@@ -313,6 +325,10 @@ final class StackPainter {
             // the content follows the card's current shape (squashed while it bounces, shrinking into the pill
             // when it leaves) instead of keeping its laid-out size and being cut off at the edges
             long elapsed = c.leaving || c.handoff != null ? LEAVING_CONTENT_ELAPSED_MS : t - c.contentStart;
+            if (c.handoff != null && c.body instanceof HeadphoneBody) {
+                // Follow the reversible handoff during a quick close or reopen.
+                elapsed = Math.round(c.handoff.expanded(t) * HeadphoneBody.ENTRANCE_MS);
+            }
             if(c.iMode) {
                 // The surface morphs independently. Artwork, text and buttons keep their aspect
                 // ratio as a single foreground layout, including when a transition reverses.
@@ -326,18 +342,26 @@ final class StackPainter {
                     int remoteSave=canvas.saveLayerAlpha(0,0,remote.view.getMeasuredWidth(),remote.view.getMeasuredHeight(),Math.round(alpha*255));
                     try { remote.view.draw(canvas); }
                     finally { canvas.restoreToCount(remoteSave); }
-                } else drawBody(c.body,canvas,0,0,alpha,elapsed);
+                } else drawCardBody(c,canvas,0,0,alpha,elapsed,t);
             } else if (c.leaving && !ModuleSettings.legacyAnimation()) {
                 // a leaving card keeps its content at its true size, centred, and the shrinking card clips it
-                drawBody(c.body, canvas, r.left + ((r.width() - c.body.w) / 2.0f), r.top, alpha, elapsed);
+                drawCardBody(c, canvas, r.left + ((r.width() - c.body.w) / 2.0f), r.top, alpha, elapsed, t);
             } else {
                 canvas.scale(r.width() / c.body.w, r.height() / c.body.h, r.left, r.top);
-                drawBody(c.body, canvas, r.left, r.top, alpha, elapsed);
+                drawCardBody(c, canvas, r.left, r.top, alpha, elapsed, t);
             }
         } finally {
             canvas.restoreToCount(contentSave);
             c.contentBlur.end(target, canvas);
             target.restoreToCount(save);
+        }
+    }
+
+    private void drawCardBody(Card card, Canvas canvas, float x, float y, float alpha, long elapsed, long now) {
+        if (BatteryHandoff.active(card, now) && card.body instanceof HeadphoneBody headphones) {
+            headphones.drawWithBatteryRings(canvas, x, y, alpha, elapsed, false);
+        } else {
+            drawBody(card.body, canvas, x, y, alpha, elapsed);
         }
     }
 

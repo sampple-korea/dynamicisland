@@ -88,7 +88,7 @@ final class ItemLedger {
                 deferredUntil.remove(item.key);
                 flyIn = true;
             }
-            if (bubble.contains(item.key)) {
+            if (bubble.contains(item.key) && !item.budsIntro) {
                 bubbled.put(item.key, item);
                 continue;
             }
@@ -99,7 +99,7 @@ final class ItemLedger {
         // a popup comes first whatever the user cycled to; what was cycled to returns when the popup is gone
         List<IslandItem> popups = new ArrayList<>();
         List<IslandItem> resting = new ArrayList<>(kept.size());
-        for (IslandItem item : kept) (item.transientPopup ? popups : resting).add(item);
+        for (IslandItem item : kept) (item.takesCompactFocus() ? popups : resting).add(item);
         List<IslandItem> shown = new ArrayList<>(kept.size());
         shown.addAll(popups);
         shown.addAll(rotateToPinned(resting));
@@ -111,7 +111,7 @@ final class ItemLedger {
         for (IslandItem item : shown) {
             shownKeys.add(item.key);
             shownOrder.add(item.key);
-            if (!item.transientPopup) cycleOrder.add(item.key);
+            if (!item.takesCompactFocus()) cycleOrder.add(item.key);
         }
         List<IslandItem> bubbledInOrder = new ArrayList<>();
         for (String key : bubble) {

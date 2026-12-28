@@ -8,7 +8,6 @@ import android.graphics.RectF;
 import dev.android.dynamicisland.island.feedback.AudioLevels;
 import dev.android.dynamicisland.island.graphics.Colors;
 import dev.android.dynamicisland.island.graphics.Spring;
-import dev.android.dynamicisland.island.model.IslandItem;
 import dev.android.dynamicisland.island.view.media.MediaFx;
 import java.util.Random;
 import dev.android.dynamicisland.settings.ModuleSettings;
@@ -46,20 +45,20 @@ final class Waveform {
     }
 
     /**
-     * Advances the bars for the playing/paused {@code item}.
+     * Advances the bars for the current playback state.
      *
      * @return true while the display needs more frames
      */
-    boolean step(float dt, IslandItem item, AudioLevels audio) {
+    boolean step(float dt, boolean playing, AudioLevels audio) {
         if (ModuleSettings.staticWaveform()) return false;
-        boolean live = item.playing && ModuleSettings.visualizer() && audio != null && audio.isLive();
+        boolean live = playing && ModuleSettings.visualizer() && audio != null && audio.isLive();
         float k = 1.0f - ((float) Math.exp((-dt) / LEVEL_SMOOTHING_S));
         boolean moving = false;
         for (int i = 0; i < BARS; i++) {
             Spring bar = bars[i];
             if (live) {
                 followAudio(i, bar, audio, k);
-            } else if (!item.playing) {
+            } else if (!playing) {
                 bar.animateTo(IslandView.PAUSED_SPEED, 0.3f, 0.95f);
             } else if (bar.isAtRest() || Math.abs(bar.value() - bar.target()) < 0.05f) {
                 bar.animateTo((random.nextFloat() * 0.45f) + 0.2f, (random.nextFloat() * 0.14f) + 0.32f, 0.95f);
@@ -69,7 +68,7 @@ final class Waveform {
             }
             moving |= bar.step(dt);
         }
-        return moving | item.playing;
+        return moving | playing;
     }
 
     private void followAudio(int index, Spring bar, AudioLevels audio, float k) {

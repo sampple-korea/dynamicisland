@@ -60,7 +60,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
     private final Context ctx;
     /** All callbacks and UI work run here. */
     private final Handler main = new dev.android.dynamicisland.xposed.GuardedHandler(Looper.getMainLooper());
-    private final AudioLevels audio = new AudioLevels();
+    private final AudioLevels audio = new AudioLevels(() -> main.post(this::onOutputSoundStarted));
     private final dev.android.dynamicisland.island.feedback.RecorderInput recordingInput;
     private final Haptics haptics;
 
@@ -107,6 +107,11 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
         shadeDrag = new ShadeDragRelay(ctx, placement::statusBar);
         Diagnostics.live("system ui memory",
                 new dev.android.dynamicisland.xposed.MemoryReport(dev.android.dynamicisland.island.window.IslandWindow::materialBufferStats)::line);
+    }
+
+    private void onOutputSoundStarted() {
+        IslandView current = placement.view();
+        if (current != null) current.onOutputSoundStarted();
     }
 
     /** Creates the controller on first call (from the System UI hook) and returns it. */

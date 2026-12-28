@@ -17,6 +17,8 @@ public abstract class Content {
     /** Width the shape needs to show this content. */
     abstract float desiredWidth();
 
+    boolean animating(long now) { return false; }
+
     /** Draws into {@code bounds}; {@code elapsedIn} is the time since the content faded in. */
     abstract void draw(Canvas canvas, RectF bounds, float alpha, long elapsedIn);
 }

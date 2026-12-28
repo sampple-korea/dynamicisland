@@ -283,7 +283,11 @@ final class PillPainter {
         canvas.scale(scale, scale, shape.centerX(), shape.centerY());
         Canvas content = layer.contentBlur.begin(canvas, shape, layer.blurAmount(t), m.dp(ContentBlur.RADIUS_DP));
         try {
-            layer.content.draw(content, shape, alpha, layer.elapsedIn(t));
+            if (layer.content instanceof CompactContent compact && scene.batteryInFlight(compact.item, t)) {
+                compact.drawWithoutBatteryRings(content, shape, alpha, t);
+            } else {
+                layer.content.draw(content, shape, alpha, layer.elapsedIn(t));
+            }
         } finally {
             layer.contentBlur.end(canvas, content);
             canvas.restoreToCount(save);
@@ -291,7 +295,7 @@ final class PillPainter {
     }
 
     private void drawBubbleLayer(Canvas canvas, Layer layer, long t, float extraAlpha) {
-        if (layer == null) {
+        if (layer == null || scene.batteryInFlight(layer.content.item, t)) {
             return;
         }
         float alpha = layer.alpha(t) * extraAlpha;

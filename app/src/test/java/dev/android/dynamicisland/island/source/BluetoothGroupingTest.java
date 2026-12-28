@@ -9,6 +9,7 @@ import android.os.Handler;
 import android.os.Looper;
 import dev.android.dynamicisland.island.model.IslandItem;
 import dev.android.dynamicisland.settings.ModuleSettings;
+import dev.android.dynamicisland.xposed.Refl;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -69,6 +70,106 @@ public class BluetoothGroupingTest {
 
     private List<IslandItem> shown(EventSource source) {
         List<IslandItem> out = new ArrayList<>();source.collect(out);return out;
+    }
+
+    @Test public void recognizesPixelBudsWithPersonalizedBluetoothNames() {
+        assertTrue(PixelBudsSource.matches(device("3C:31:8A:46:D5:05", "Pixel Buds 2a di Test", 73)));
+        assertTrue(PixelBudsSource.matches(device("3C:31:8A:46:D5:06", "pixel buds 2A", 73)));
+        assertFalse(PixelBudsSource.matches(device("3C:31:8A:46:D5:07", "Pixel Buds 2abc", 73)));
+        assertFalse(PixelBudsSource.matches(device("3C:31:8A:46:D5:08", "Pixel Buds Pro 2", 73)));
+    }
+
+    @Test public void pixelBudsCardStaysUntilDisconnectAndListsEachBattery() {
+        BluetoothDevice earbuds = device("3C:31:8A:46:D5:05", "Pixel Buds 2a di Test", 73);
+        Shadows.shadowOf(earbuds).setBondState(BluetoothDevice.BOND_BONDED);
+        assertEquals(Boolean.TRUE, Refl.call(earbuds, "setMetadata", 10, new byte[] {'7', '3'}));
+        EventSource source = source();
+        try {
+            connect(source, earbuds);
+            IslandItem first = shown(source).get(0);
+            assertEquals(IslandItem.EventLayout.BUDS, first.eventLayout);
+            assertEquals(73, first.headphoneBattery(0).level());
+            assertFalse(first.transientPopup);
+            source.setShadeOpen(true);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(31));
+            source.setShadeOpen(false);
+            IslandItem stillConnected = shown(source).get(0);
+            assertEquals(first.key, stillConnected.key);
+            assertEquals(first.postTime, stillConnected.postTime);
+            assertEquals(3, stillConnected.headphones.batteries().size());
+        } finally {
+            source.onBluetooth(new Intent(BluetoothDevice.ACTION_ACL_DISCONNECTED)
+                    .putExtra(BluetoothDevice.EXTRA_DEVICE, earbuds));
+        }
+        assertTrue(shown(source).isEmpty());
+    }
+
+    @Test public void companionModeMakesTheModeRailAvailableWithoutADirectSocket() {
+        BluetoothDevice earbuds = device("3C:31:8A:46:D5:05", "Pixel Buds 2a", 73);
+        Shadows.shadowOf(earbuds).setBondState(BluetoothDevice.BOND_BONDED);
+        PixelBudsSource source = new PixelBudsSource(RuntimeEnvironment.getApplication(), main, () -> {});
+        source.connect(earbuds);
+        try {
+            source.onBatteryRelay(earbuds.getAddress(), new int[] {73, 72, 52}, 2, false);
+            List<IslandItem> cards = new ArrayList<>();
+            source.collect(cards);
+            assertEquals(2, cards.get(0).headphones.selectedMode());
+            assertNotNull(cards.get(0).headphones.modes().get(2).action());
+            assertEquals(52, cards.get(0).headphoneBattery(2).level());
+            source.onBatteryRelay(earbuds.getAddress(), null, 1, false);
+            cards.clear();
+            source.collect(cards);
+            assertEquals(1, cards.get(0).headphones.selectedMode());
+        } finally {
+            source.clear();
+        }
+    }
+
+    @Test public void pixelBudsReopenTheIntroOnlyWhenTheCaseReturns() {
+        BluetoothDevice device = device("3C:31:8A:46:D5:05", "Pixel Buds 2a di Test", 73);
+        Shadows.shadowOf(device).setBondState(BluetoothDevice.BOND_BONDED);
+        var clock = Shadows.shadowOf(Looper.getMainLooper());
+        PixelBudsSource source = new PixelBudsSource(RuntimeEnvironment.getApplication(), main, () -> {});
+        String address = device.getAddress();
+        source.connect(device);
+        try {
+            assertTrue(pixelBudsCard(source).budsIntro);
+            source.onBatteryRelay(address, new int[] {73, 72, -1}, 2, false);
+            clock.idleFor(Duration.ofMillis(3999));
+            assertTrue(pixelBudsCard(source).budsIntro);
+            clock.idleFor(Duration.ofMillis(1));
+            assertFalse(pixelBudsCard(source).budsIntro);
+
+            source.onBatteryRelay(address, new int[] {73, 72, 52}, 2, false);
+            assertTrue(pixelBudsCard(source).budsIntro);
+            clock.idleFor(Duration.ofSeconds(3));
+            source.onBatteryRelay(address, new int[] {73, 71, 51}, 2, false);
+            clock.idleFor(Duration.ofSeconds(1));
+            assertFalse(pixelBudsCard(source).budsIntro);
+
+            source.onBatteryRelay(address, new int[] {-1, 71, -1}, 2, false);
+            IslandItem right = pixelBudsCard(source);
+            assertEquals(1, right.budsSingleSide());
+            assertEquals(51, right.headphoneBattery(2).level());
+            assertFalse(right.headphoneBattery(2).current());
+            assertEquals(73, right.headphoneBattery(0).level());
+            assertFalse(right.headphoneBattery(0).current());
+
+            source.onBatteryRelay(address, new int[] {72, -1, -1}, 2, false);
+            assertEquals(0, pixelBudsCard(source).budsSingleSide());
+            source.onBatteryRelay(address, new int[] {72, -1, 51}, 2, false);
+            assertTrue(pixelBudsCard(source).budsIntro);
+            assertTrue(pixelBudsCard(source).headphoneBattery(2).current());
+            assertEquals("Pixel Buds 2a di Test", pixelBudsCard(source).title);
+        } finally {
+            source.clear();
+        }
+    }
+
+    private IslandItem pixelBudsCard(PixelBudsSource source) {
+        List<IslandItem> cards = new ArrayList<>();
+        source.collect(cards);
+        return cards.get(0);
     }
 
     @Test public void samsungMemberAndLeadCycleBecomeOneStablePopupAndEitherMemberUpdatesBattery() {

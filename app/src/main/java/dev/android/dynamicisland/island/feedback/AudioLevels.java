@@ -36,6 +36,7 @@ public final class AudioLevels {
     private static final long RETRY_MS = 30000;
 
     private final Handler bg;
+    private final Runnable onSoundStarted;
     private final Band[] bands = new Band[BANDS];
     private final float[] levels = new float[BANDS];
     private volatile boolean wanted;
@@ -43,11 +44,17 @@ public final class AudioLevels {
     private boolean primed;
     private long failedAt;
     private long lastFft;
-    private volatile long lastData;
+    private volatile long lastData = -1;
     /** Only touched on the background thread. */
     private Visualizer viz;
 
     public AudioLevels() {
+        this(null);
+    }
+
+    /** The callback runs on the capture thread when sound returns after silence. */
+    public AudioLevels(Runnable onSoundStarted) {
+        this.onSoundStarted = onSoundStarted;
         HandlerThread thread = new HandlerThread("DynamicIslandAudio");
         thread.start();
         bg = new dev.android.dynamicisland.xposed.GuardedHandler(thread.getLooper());
@@ -70,7 +77,12 @@ public final class AudioLevels {
 
     /** True while capture is on and the last frames carried actual sound. */
     public boolean isLive() {
-        return wanted && SystemClock.uptimeMillis() - lastData < LIVE_WINDOW_MS;
+        return wanted && hasRecentSound(SystemClock.uptimeMillis());
+    }
+
+    private boolean hasRecentSound(long now) {
+        long last = lastData;
+        return last >= 0 && now - last < LIVE_WINDOW_MS;
     }
 
     /** Current level of {@code band} (0..BANDS-1), 0..1. */
@@ -141,6 +153,7 @@ public final class AudioLevels {
         }
         primed = false;
         lastFft = 0L;
+        lastData = -1;
     }
 
     private void onFft(byte[] fft, int samplingRateMilliHz) {
@@ -164,8 +177,10 @@ public final class AudioLevels {
             levels[b] = bands[b].update(db, peakDecay, meanAlpha);
         }
         primed = true;
-        if (!silent) {
+        if (!silent && wanted) {
+            boolean started = !hasRecentSound(nowMs);
             lastData = nowMs;
+            if (started && onSoundStarted != null) onSoundStarted.run();
         }
     }
 

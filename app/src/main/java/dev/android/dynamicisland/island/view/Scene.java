@@ -125,6 +125,11 @@ final class Scene {
         return null;
     }
 
+    boolean batteryInFlight(IslandItem item, long now) {
+        Card card = findCard(item.key);
+        return card != null && BatteryHandoff.active(card, now);
+    }
+
     /** The items an opened stack shows: the live ones, then the newest minimized ones, at most {@code max}. */
     List<IslandItem> stackItems(int max) {
         List<IslandItem> out = new ArrayList<>();

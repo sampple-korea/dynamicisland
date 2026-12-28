@@ -22,6 +22,7 @@ public final class Card {
     float leaveContentBlur;
     float leaveContentAlpha = 1;
     ContentHandoff handoff;
+    BatteryHandoff batteryHandoff;
     float handoffScale = 1;
     long blurOnAt;
     CardBody body;

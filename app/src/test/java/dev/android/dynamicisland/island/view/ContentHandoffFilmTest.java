@@ -11,7 +11,9 @@ import android.graphics.drawable.ColorDrawable;
 import android.os.SystemClock;
 import android.view.View;
 import android.widget.FrameLayout;
+import dev.android.dynamicisland.island.model.HeadphoneCard;
 import dev.android.dynamicisland.island.model.IslandItem;
+import dev.android.dynamicisland.settings.ModuleSettings;
 import java.io.File;
 import java.time.Duration;
 import java.util.List;
@@ -30,15 +32,35 @@ import org.robolectric.util.ReflectionHelpers;
 @Config(sdk = 35, qualifiers = "mdpi")
 public class ContentHandoffFilmTest {
     @Test public void contentNeverDisappearsBetweenLayoutsAt60Hz() throws Exception {
-        int fps = 60;
-        IslandView view = new IslandView(RuntimeEnvironment.getApplication(), IslandHost.NONE);
-        view.setGeometry(480, 240, 40, 22, false);
-        view.layout(0, 0, 480, 600);
         IslandItem item = new IslandItem("live:handoff");
         item.title = "Live activity";
         item.accent = Color.GREEN;
         item.cardIcon = new ColorDrawable(Color.GREEN);
         item.progress = .5f;
+        assertHandoff(item, false, false);
+    }
+
+    @Test public void headphoneOpeningAndQuickReversalKeepContentVisibleInBothLayouts() throws Exception {
+        var context = RuntimeEnvironment.getApplication();
+        var prefs = context.getSharedPreferences("headphone-handoff", 0);
+        for (boolean iMode : new boolean[] {false, true}) {
+            prefs.edit().clear().putBoolean(ModuleSettings.KEY_I_MODE, iMode).commit();
+            ModuleSettings.configurePreview(prefs);
+            IslandItem item = new IslandItem("headphones:handoff");
+            item.kind = IslandItem.Kind.EVENT;
+            item.title = "Headphones";
+            item.eventLayout = IslandItem.EventLayout.BUDS;
+            var battery = new HeadphoneCard.Battery(83, true, null);
+            item.headphones = new HeadphoneCard(java.util.List.of(battery, battery), java.util.List.of(), -1);
+            assertHandoff(item, true, iMode);
+        }
+    }
+
+    private void assertHandoff(IslandItem item, boolean reverseEarly, boolean iMode) throws Exception {
+        int fps = 60;
+        IslandView view = new IslandView(RuntimeEnvironment.getApplication(), IslandHost.NONE);
+        view.setGeometry(480, 240, 40, 22, false);
+        view.layout(0, 0, 480, 600);
         FrameLayout remote = new FrameLayout(RuntimeEnvironment.getApplication());
         remote.setClipChildren(false);
         view.setRemoteLayer(remote);
@@ -53,10 +75,13 @@ public class ContentHandoffFilmTest {
         Canvas canvas = new Canvas(bitmap);
         int[] pixels = new int[480 * 600];
         director.expandFromPill();
+        if (reverseEarly) {
+            assertTrue("the headphone card must capture the compact rings", view.cards().get(0).batteryHandoff != null);
+        }
         for (int stage = 0; stage < 2; stage++) {
             if (stage == 1) view.collapse();
-            for (int i = 0; i < fps; i++) {
-                if (stage == 0 && i == (int)Math.ceil(fps * .26)) director.fadePillBlobNow();
+            for (int i = 0; i < (stage == 0 && reverseEarly ? 8 : fps); i++) {
+                if (!iMode && stage == 0 && i == (int)Math.ceil(fps * .26)) director.fadePillBlobNow();
                 ShadowSystemClock.advanceBy(Duration.ofNanos(dt)); view.doFrame(nanos += dt);
                 bitmap.eraseColor(Color.BLACK);
                 for (int c = view.cards().size() - 1; c >= 0; c--) view.drawCard(canvas, view.cards().get(c), SystemClock.uptimeMillis());
@@ -66,6 +91,15 @@ public class ContentHandoffFilmTest {
                 remote.layout(0, 0, 480, 600);
                 remote.draw(canvas);
                 bitmap.getPixels(pixels, 0, 480, 0, 0, 480, 600);
+                if (reverseEarly && stage == 0 && i == 7) {
+                    int belowPill = 0;
+                    for (int j = 57 * 480; j < pixels.length; j++) {
+                        int pixel = pixels[j];
+                        if (Color.green(pixel) > Color.red(pixel) + 30
+                                && Color.green(pixel) > Color.blue(pixel) + 20) belowPill++;
+                    }
+                    assertTrue("the rings should travel below the pill before the card settles", belowPill >= 3);
+                }
                 int coloured = 0;
                 for (int pixel : pixels) {
                     if (Color.green(pixel) > 30 && Color.green(pixel) > Color.red(pixel) + 20

@@ -60,6 +60,10 @@ final class IconPainter {
         return new ColorMatrixColorFilter(matrix);
     }
 
+    void drawBatteryGauge(Canvas c, float cx, float cy, float size, float level, int color, float alpha, boolean bolt) {
+        batteryGauge.draw(c, cx, cy, size, level, color, alpha, false, bolt);
+    }
+
     void setTurn(int degrees) {
         turn = degrees;
     }

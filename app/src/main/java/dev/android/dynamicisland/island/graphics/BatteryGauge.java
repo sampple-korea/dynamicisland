@@ -39,12 +39,12 @@ public final class BatteryGauge {
         }
     }
 
-    public void draw(Canvas canvas, float cx, float cy, float diameter, int percent, int colour,
+    public void draw(Canvas canvas, float cx, float cy, float diameter, float percent, int colour,
                      float alpha, boolean number, boolean bolt) {
         draw(canvas, cx, cy, diameter, percent, colour, alpha, number ? CENTRE_PERCENT : bolt ? CENTRE_BOLT : CENTRE_NONE);
     }
 
-    public void draw(Canvas canvas, float cx, float cy, float diameter, int percent, int colour, float alpha, int centre) {
+    public void draw(Canvas canvas, float cx, float cy, float diameter, float percent, int colour, float alpha, int centre) {
         if (diameter <= 0) return;
         float thickness = Math.max(1.5f, diameter * .08f);
         float radius = (diameter - thickness) / 2f;
@@ -67,10 +67,10 @@ public final class BatteryGauge {
         text.setColor(Colors.withAlpha(centre == CENTRE_PERCENT ? Colors.WHITE : colour, alpha));
         switch (centre) {
             case CENTRE_PERCENT:
-                centredText(canvas, percent >= 0 ? percent + "%" : "—", cx, cy, diameter * .28f, 600);
+                centredText(canvas, percent >= 0 ? Math.round(percent) + "%" : "—", cx, cy, diameter * .28f, 600);
                 break;
             case CENTRE_NUMBER:
-                String value = percent >= 0 ? String.valueOf(Math.min(100, percent)) : "—";
+                String value = percent >= 0 ? String.valueOf(Math.round(Math.min(100, percent))) : "—";
                 centredText(canvas, value, cx, cy, diameter * (value.length() >= 3 ? .34f : .44f), 700);
                 break;
             case CENTRE_BOLT:

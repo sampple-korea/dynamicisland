@@ -21,6 +21,7 @@ import android.view.Choreographer;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
+import dev.android.dynamicisland.island.graphics.Colors;
 import dev.android.dynamicisland.island.graphics.Easing;
 import dev.android.dynamicisland.island.graphics.GlyphIcon;
 import dev.android.dynamicisland.island.graphics.FramePacer;
@@ -135,6 +136,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
     float minPillW;
     final float padding;
     float holeD;
+    float holeOffsetX;
     private float markerX = -1.0f;
     private float markerY;
     private float markerD;
@@ -457,7 +459,12 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
     }
 
     public void setGeometry(int screenWidth, float centerX, float centerY, float holeDiameter, boolean isTablet) {
-        if (!metrics.update(screenWidth, centerX, centerY, holeDiameter, isTablet)) {
+        setGeometry(screenWidth, centerX, centerY, holeDiameter, 0, isTablet);
+    }
+
+    public void setGeometry(int screenWidth, float centerX, float centerY, float holeDiameter,
+                            float holeOffsetX, boolean isTablet) {
+        if (!metrics.update(screenWidth, centerX, centerY, holeDiameter, holeOffsetX, isTablet)) {
             return;
         }
         afterMetricsChanged();
@@ -465,6 +472,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
 
     private void afterMetricsChanged() {
         holeD = metrics.holeD;
+        holeOffsetX = metrics.holeOffsetX;
         maxPillW = metrics.maxPillW;
         fullPillW = metrics.fullPillW();
         // the size the user set reaches the content classes through these copies
@@ -898,6 +906,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
         IslandItem music = scene.musicForGlow();
         if(music != null && music.playing && ModuleSettings.ambientGlow() && ModuleSettings.glowMotion() > 0
                 && !ModuleSettings.stillMusicEffects()) return true;
+        if (budsWaveformVisible() && ModuleSettings.visualizer() && !ModuleSettings.staticWaveform()) return true;
         if(scene.iMode!=null) {
             for(IslandItem item:scene.iMode.visibleItems())
                 if(item.playing && item.trailing==IslandItem.Trailing.WAVEFORM && ModuleSettings.visualizer()
@@ -936,12 +945,22 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
                 && item.userId == android.os.Process.myUid() / 100_000;
     }
 
+    public void onOutputSoundStarted() {
+        if (isAttachedToWindow() && !renderingPaused && budsWaveformVisible()) scheduleFrame();
+    }
+
     public void onRecordingAudioFrame() {
         if (isAttachedToWindow() && !renderingPaused) scheduleFrame();
     }
 
     public void drawRecordingWaveform(Canvas canvas, IslandItem item, float left, float midY, float width, float height, float alpha) {
         recordingWaveform.draw(canvas, item, left, midY, width, height, alpha);
+    }
+
+    private boolean budsWaveformVisible() {
+        if (scene.iMode != null) return scene.iMode.hasBudsWaveform();
+        return scene.mode == Mode.COMPACT && scene.mainIn != null
+                && scene.mainIn.content.item.budsSingleSide() >= 0;
     }
 
     private boolean needsAudio(Layer layer) {
@@ -1080,8 +1099,9 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
             scene.bubbleOut = null;
         }
         active |= scene.mainOut != null || scene.bubbleOut != null;
-        active |= scene.mainIn != null && !scene.mainIn.settled(t);
-        active |= scene.bubbleIn != null && !scene.bubbleIn.settled(t);
+        active |= scene.mainIn != null && (!scene.mainIn.settled(t)
+                || scene.mainIn.content.animating(t));
+        active |= scene.bubbleIn != null && (!scene.bubbleIn.settled(t) || scene.bubbleIn.content.animating(t));
         active |= hasContinuousMotion(dt);
         if (scene.sleeping && isFullyHidden()) director.finishSleeping();
         stackPainter.placeBlurs();
@@ -1146,8 +1166,11 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
             for(IslandItem item:scene.iMode.visibleItems())
                 if(item.trailing==IslandItem.Trailing.WAVEFORM) { waveItem=item; break; }
         }
-        if (waveItem != null) {
-            need |= waveform.step(dt, waveItem, host.audio());
+        boolean budsWave = budsWaveformVisible();
+        if (waveItem != null || budsWave) {
+            var audio = host.audio();
+            boolean playing = budsWave ? audio != null && audio.isLive() : waveItem.playing;
+            need |= waveform.step(dt, playing, audio);
         }
         // Microphone reads arrive at 25 Hz, independently of the display. Keep the
         // visible history moving between reads instead of painting only on input.
@@ -1292,7 +1315,9 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
         }
         if(scene.iMode!=null) {
             if (moved != null) canvas.concat(moved);
-            scene.iMode.draw(canvas,now());
+            long time = now();
+            scene.iMode.draw(canvas, time);
+            stackPainter.drawBatteryHandoffs(canvas, time);
             canvas.restoreToCount(save);
             return;
         }
@@ -1301,8 +1326,10 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
         int pillSave = canvas.save();
         if (moved != null) canvas.concat(moved);
         canvas.scale(scale, scale, pillRect.centerX(), metrics.cy);
-        pillPainter.draw(canvas, pillRect, now());
+        long time = now();
+        pillPainter.draw(canvas, pillRect, time);
         canvas.restoreToCount(pillSave);
+        stackPainter.drawBatteryHandoffs(canvas, time);
         canvas.restoreToCount(save);
     }
 
@@ -1347,6 +1374,32 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
 
     public void drawTrailing(Canvas c, IslandItem item, String text, float right, float midY, float w, float alpha) {
         icons.drawTrailing(c, item, text, right, midY, w, alpha);
+    }
+
+    static final float BUDS_RING_DP = 22f;
+    /** Share of the compact ring that its icon takes. */
+    public static final float BUDS_ICON_RATIO = 14f / BUDS_RING_DP;
+    public static final int HEADPHONE_STALE_COLOR = 0xFF8E8E93;
+
+    public void drawHeadphoneBatteryGauge(Canvas c, float cx, float cy, float size, float level,
+                                           float freshness, float alpha) {
+        int color = Colors.blend(HEADPHONE_STALE_COLOR, 0xFF30D058, freshness);
+        icons.drawBatteryGauge(c, cx, cy, size, level, color, alpha, false);
+    }
+
+    void drawBudsIcon(Canvas c, Drawable icon, float cx, float cy, float diameter, float freshness, float alpha) {
+        if (icon == null || alpha <= .001f) return;
+        float size = diameter * BUDS_ICON_RATIO;
+        int color = Colors.blend(HEADPHONE_STALE_COLOR, Colors.WHITE, freshness);
+        drawDrawable(c, icon, false, color, cx - size / 2, cy - size / 2, size, alpha, 0);
+    }
+
+    float playerWaveformWidth() {
+        return waveform.width();
+    }
+
+    void drawPlayerWaveform(Canvas c, float left, float midY, float alpha) {
+        waveform.draw(c, tmpRect, left, midY, Colors.WHITE, alpha);
     }
 
     public void drawRing(Canvas c, float x, float y, float radius, float progress, int color, float alpha) {

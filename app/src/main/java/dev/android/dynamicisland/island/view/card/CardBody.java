@@ -21,7 +21,7 @@ import java.util.List;
  */
 public abstract class CardBody {
     /** Fade-in duration of one row, see {@link #rowAlpha}. */
-    private static final float ROW_FADE_MS = 200.0f;
+    static final long ROW_FADE_MS = 200;
     /** Extra touch area around each button. */
     private static final float HIT_SLOP_DP = 6.0f;
     /** Fraction by which a fully pressed button shrinks. */
@@ -86,7 +86,15 @@ public abstract class CardBody {
 
     /** Fade-in of the given row: row n starts n * {@code ROW_STAGGER_MS} after the body appeared. */
     float rowAlpha(long elapsed, int row) {
-        return IslandView.clamp01((elapsed - (row * IslandView.ROW_STAGGER_MS)) / ROW_FADE_MS);
+        return IslandView.clamp01((elapsed - (row * IslandView.ROW_STAGGER_MS)) / (float) ROW_FADE_MS);
+    }
+
+    float buttonIconScale(Btn button) {
+        return button == null ? 1 : buttonScale(owner.pressOf(button, item));
+    }
+
+    private static float buttonScale(float press) {
+        return 1.0f - PRESS_SHRINK * press;
     }
 
     void drawButtons(Canvas c, float x, float y, float alpha) {
@@ -96,7 +104,7 @@ public abstract class CardBody {
             float press = owner.pressOf(b, item);
             int save = c.save();
             if (press != 0.0f) {
-                float scale = 1.0f - (PRESS_SHRINK * press);
+                float scale = buttonScale(press);
                 c.scale(scale, scale, owner.tmpRect.centerX(), owner.tmpRect.centerY());
                 if (press > 0.0f) {
                     float haloRadius = (Math.max(owner.tmpRect.width(), owner.tmpRect.height()) / 2.0f) + (b.circle ? 0.0f : owner.dp(10.0f));

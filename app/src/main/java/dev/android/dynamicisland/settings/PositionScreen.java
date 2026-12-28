@@ -84,6 +84,11 @@ final class PositionScreen {
                 Math.max(0, Math.min(3, anchor())), selected -> prefs.edit().putInt(storedKey(ModuleSettings.KEY_PILL_ANCHOR), selected).apply());
         slider(where, R.string.pos_shift_x, -ModuleSettings.PILL_X_MAX_DP, ModuleSettings.PILL_X_MAX_DP, ModuleSettings.KEY_PILL_X_DP, 0);
         slider(where, R.string.pos_shift_y, ModuleSettings.PILL_Y_MIN_DP, ModuleSettings.PILL_Y_MAX_DP, ModuleSettings.KEY_PILL_Y_DP, 0);
+        ui.switchRow(where, activity.getString(R.string.pos_keep_cutout), activity.getString(R.string.pos_keep_cutout_sum),
+                prefs.getBoolean(ModuleSettings.KEY_KEEP_HOLE_WHEN_MOVED, false), on -> {
+                    prefs.edit().putBoolean(ModuleSettings.KEY_KEEP_HOLE_WHEN_MOVED, on).apply();
+                    send(true);
+                });
         ui.actionRow(where, activity.getString(R.string.pos_reset), activity.getString(R.string.ui_reset_position_summary), () -> { resetPosition(); rebuild(); });
         ui.category(page, activity.getString(R.string.size_title), activity.getString(R.string.desc_size));
         LinearLayout sizing = ui.card(page);
@@ -171,7 +176,7 @@ final class PositionScreen {
 
     void resetPosition() {
         prefs.edit().remove(storedKey(ModuleSettings.KEY_PILL_ANCHOR)).remove(storedKey(ModuleSettings.KEY_PILL_X_DP))
-                .remove(storedKey(ModuleSettings.KEY_PILL_Y_DP)).apply();
+                .remove(storedKey(ModuleSettings.KEY_PILL_Y_DP)).remove(ModuleSettings.KEY_KEEP_HOLE_WHEN_MOVED).apply();
     }
     void resetSize() {
         prefs.edit().remove(ModuleSettings.KEY_PILL_H_PCT).remove(ModuleSettings.KEY_PILL_MIN_W_DP)
@@ -216,6 +221,7 @@ final class PositionScreen {
             intent.putExtra(ModuleSettings.KEY_PILL_MAX_W_DP, value(ModuleSettings.KEY_PILL_MAX_W_DP, 0));
             intent.putExtra(ModuleSettings.KEY_PILL_KEEP_WIDTH, prefs.getBoolean(ModuleSettings.KEY_PILL_KEEP_WIDTH, false));
             intent.putExtra(ModuleSettings.KEY_HOLE_MODE, holeMode());
+            intent.putExtra(ModuleSettings.KEY_KEEP_HOLE_WHEN_MOVED, prefs.getBoolean(ModuleSettings.KEY_KEEP_HOLE_WHEN_MOVED, false));
             intent.putExtra(ModuleSettings.KEY_HOLE_D_DP, value(ModuleSettings.KEY_HOLE_D_DP, ModuleSettings.HOLE_D_DEFAULT_DP));
             intent.putExtra(ModuleSettings.KEY_HOLE_X_DP, value(ModuleSettings.KEY_HOLE_X_DP, 0));
             intent.putExtra(ModuleSettings.KEY_HOLE_Y_DP, value(ModuleSettings.KEY_HOLE_Y_DP, 0));

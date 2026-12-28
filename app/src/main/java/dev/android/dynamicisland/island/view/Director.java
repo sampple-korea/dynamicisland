@@ -194,9 +194,12 @@ final class Director {
 
     /** The compact pill gets (possibly) another primary item: update in place or slide the new content in. */
     private void switchCompact(IslandItem oldPrimary, IslandItem primary, int hint) {
-        boolean sameLook = oldPrimary != null && oldPrimary.key.equals(primary.key) && oldPrimary.sameCompactLook(primary);
-        if (sameLook) {
-            replaceMain(new CompactContent(view, primary), false, 0, 0);
+        boolean sameItem = oldPrimary != null && oldPrimary.key.equals(primary.key);
+        boolean buds = sameItem && oldPrimary.eventLayout == IslandItem.EventLayout.BUDS
+                && primary.eventLayout == IslandItem.EventLayout.BUDS;
+        if (buds || (sameItem && oldPrimary.sameCompactLook(primary))) {
+            Content previous = scene.mainIn == null ? null : scene.mainIn.content;
+            replaceMain(new CompactContent(view, primary, previous), false, 0, 0);
             return;
         }
         int outDir = 0;
@@ -237,14 +240,15 @@ final class Director {
         IslandItem primary = scene.primary;
         scene.mainIn = scene.mainIn == null
                 ? Layer.shown(new CompactContent(view, primary))
-                : Layer.shownLike(new CompactContent(view, primary), scene.mainIn);
+                : Layer.shownLike(new CompactContent(view, primary, scene.mainIn.content), scene.mainIn);
         sp.width.animateTo(scene.pillWidthFor(scene.mainIn.content), Motion.PILL_RESIZE);
         sp.height.animateTo(m.pillH, Motion.PILL_RESIZE);
     }
 
     void refreshBubble() {
         if (scene.iMode != null) return;
-        scene.bubbleIn = Layer.shown(new BubbleContent(view, scene.secondary));
+        Content previous = scene.bubbleIn == null ? null : scene.bubbleIn.content;
+        scene.bubbleIn = Layer.shown(new BubbleContent(view, scene.secondary, previous));
     }
 
     /** Remeasure with the new font while preserving which cards are open and their animation state. */
@@ -277,7 +281,7 @@ final class Director {
         if (scene.bubbleIn == null) {
             scene.bubbleIn = Layer.incoming(new BubbleContent(view, secondary), t, Spring.paced(BUBBLE_FIRST_IN_MS));
         } else if (same) {
-            scene.bubbleIn = Layer.shownLike(new BubbleContent(view, secondary), scene.bubbleIn);
+            scene.bubbleIn = Layer.shownLike(new BubbleContent(view, secondary, scene.bubbleIn.content), scene.bubbleIn);
         } else {
             scene.bubbleOut = scene.bubbleIn.toOutgoing(t, 0);
             scene.bubbleIn = Layer.incoming(new BubbleContent(view, secondary), t, inDelay());
@@ -418,6 +422,9 @@ final class Director {
                 if (!card.leaving && card.order == 0) {
                     card.handoff = scene.contentHandoff;
                     card.handoffScale = 1;
+                    if (card.batteryHandoff == null || card.handoff.fromExpanded <= .001f) {
+                        captureBatteryHandoff(card, false);
+                    }
                 }
             }
         }
@@ -686,10 +693,34 @@ final class Director {
         collapseCards(true);
         replaceMain(new CompactContent(view, scene.primary), true, 0, 0);
         scene.mainIn = Layer.incoming(scene.mainIn.content, IslandView.now(), 0).handoff(scene.contentHandoff);
+        for (Card card : scene.cards) {
+            if (card.handoff == scene.contentHandoff && card.handoff.fromExpanded >= .999f) {
+                captureBatteryHandoff(card, true);
+            }
+        }
         regrowPill(false);
         view.scheduleFrame();
         host.onExpandedChanged(false);
         view.notifyHost();
+    }
+
+    private void captureBatteryHandoff(Card card, boolean closing) {
+        if (!(card.body instanceof dev.android.dynamicisland.island.view.card.HeadphoneBody)) return;
+        Layer layer = scene.mainIn;
+        boolean secondary = layer == null || !card.item.key.equals(layer.content.item.key);
+        if (secondary) layer = scene.bubbleIn;
+        if (layer == null || !card.item.key.equals(layer.content.item.key) || scene.mainIn == null) return;
+        long now = IslandView.now();
+        RectF bounds = new RectF();
+        if (closing) {
+            float halfWidth = scene.pillWidthFor(scene.mainIn.content) / 2;
+            bounds.set(m.cx - halfWidth, m.cy - m.pillH / 2, m.cx + halfWidth, m.cy + m.pillH / 2);
+        } else {
+            shapes.main(bounds);
+        }
+        if (secondary) shapes.bubble(bounds, closing ? 1 : sp.split.value(), bounds);
+        float scale = closing || secondary ? 1 : layer.scale(now);
+        card.batteryHandoff = BatteryHandoff.capture(card, layer.content, bounds, scale, now);
     }
 
     void regrowPillNow() {
@@ -733,7 +764,7 @@ final class Director {
         int created = 0;
         for (IslandItem it : show) {
             Card c = scene.findCard(it.key);
-            CardBody body = bodies.create(it, w, false);
+            CardBody body = bodies.create(it, w, false, c == null || c.leaving ? null : c.body);
             if (c != null && c.leaving && c.handoff != null && !c.handoff.expanding
                     && scene.contentHandoff != null && scene.contentHandoff.expanding) {
                 // A quick reopen retargets the same moving card instead of duplicating it at the pill.

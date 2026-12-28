@@ -35,6 +35,7 @@ final class Metrics {
     float cx;
     float cy;
     float holeD;
+    float holeOffsetX;
     boolean tablet;
 
     Metrics(float density) {
@@ -119,8 +120,12 @@ final class Metrics {
 
     /** Stores a new display geometry; returns false (and changes nothing) when it equals the current one. */
     boolean update(int screenWidth, float centerX, float centerY, float holeDiameter, boolean isTablet) {
+        return update(screenWidth, centerX, centerY, holeDiameter, 0, isTablet);
+    }
+
+    boolean update(int screenWidth, float centerX, float centerY, float holeDiameter, float offsetX, boolean isTablet) {
         boolean same = screenW == screenWidth && Math.abs(cx - centerX) <= 1.5f && Math.abs(cy - centerY) <= 1.5f
-                && Math.abs(holeD - holeDiameter) <= 1.5f && tablet == isTablet;
+                && Math.abs(holeD - holeDiameter) <= 1.5f && Math.abs(holeOffsetX - offsetX) <= 1.5f && tablet == isTablet;
         if (same) {
             return false;
         }
@@ -128,6 +133,7 @@ final class Metrics {
         cx = centerX;
         cy = centerY;
         holeD = holeDiameter;
+        holeOffsetX = offsetX;
         tablet = isTablet;
         recomputeMaxWidth();
         cardMargin = dp(isTablet ? 16.0f : 12.0f);

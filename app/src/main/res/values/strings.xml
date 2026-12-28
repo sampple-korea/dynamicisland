@@ -324,6 +324,8 @@
     <string name="pos_editing_unfolded">Adjusting the unfolded screen. Fold the phone and open this page again to adjust the folded screen.</string>
     <string name="pos_editing_folded">Adjusting the folded screen. Unfold the phone and open this page again to adjust the unfolded screen.</string>
     <string name="hole_title">Camera hole</string>
+    <string name="pos_keep_cutout">Keep space for the camera cutout</string>
+    <string name="pos_keep_cutout_sum">Keep icons and text clear of the camera when the island is shifted.</string>
     <string name="hole_note">The island grows out of the camera hole and keeps its text away from it. If it sits wrong on your phone, set the hole by hand: a blue ring on the real screen shows where the island thinks the hole is, so line it up with the camera.</string>
     <string name="hole_auto">Find it automatically</string>
     <string name="hole_auto_desc">Read from the display cutout (the default)</string>
@@ -440,6 +442,12 @@
     <string name="island_sound_mode">Sound mode</string>
     <string name="island_bluetooth_device">Bluetooth device</string>
     <string name="island_connected">Connected</string>
+    <string name="island_buds_battery">Left %1$s · Right %2$s\nCase %3$s</string>
+    <string name="island_buds_last_seen">%1$s (last seen)</string>
+    <string name="island_buds_noise_cancellation">Noise cancellation</string>
+    <string name="island_buds_transparency">Transparency</string>
+    <string name="island_buds_noise_unavailable">Noise control unavailable</string>
+    <string name="island_buds_noise_failed">Could not change noise control</string>
     <string name="island_sharing_screen">Sharing screen</string>
     <string name="island_casting_screen">Casting screen</string>
     <string name="island_more_apps">" +%1$d"</string>
