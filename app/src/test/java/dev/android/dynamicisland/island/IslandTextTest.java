@@ -14,6 +14,7 @@ public class IslandTextTest {
         assertEquals("正在充电", text("zh-TW", "island_charging"));
         assertEquals("Зарядка", text("ru-RU", "island_charging"));
         assertEquals("Şarj oluyor", text("tr-CY", "island_charging"));
+        assertEquals("In carica", text("it-IT", "island_charging"));
         assertTrue(IslandText.languages().containsAll(java.util.List.of("en", "ko", "ja", "zh", "ru", "tr")));
     }
     @Test public void unsupportedAndNullLocalesKeepEnglishFallback() {
@@ -45,7 +46,7 @@ public class IslandTextTest {
         assertSame(loader, text.getClassLoader());
         var get = text.getMethod("get", Locale.class, String.class, Object[].class);
         String[][] expected = {{"en", "On", "Off"}, {"ko", "켜짐", "꺼짐"}, {"ja", "オン", "オフ"},
-                {"zh", "开启", "关闭"}, {"ru", "Вкл.", "Выкл."}, {"tr", "Açık", "Kapalı"}, {"pt-BR", "Ligado", "Desligado"}};
+                {"zh", "开启", "关闭"}, {"ru", "Вкл.", "Выкл."}, {"tr", "Açık", "Kapalı"}, {"pt-BR", "Ligado", "Desligado"}, {"it", "On", "Off"}};
         for (String[] row : expected) {
             Locale locale = Locale.forLanguageTag(row[0]);
             assertEquals(row[0], row[1], get.invoke(null, locale, "island_on", new Object[0]));
