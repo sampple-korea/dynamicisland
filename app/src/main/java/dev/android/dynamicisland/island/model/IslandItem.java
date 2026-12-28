@@ -64,10 +64,32 @@ public final class IslandItem {
     /** Optional leading identity beside the compact icon; the trailing value keeps its own space. */
     public CharSequence compactLabel;
     /** Explicit module-owned presentation; third-party notification layouts keep DEFAULT. */
-    public enum EventLayout { DEFAULT, BATTERY, DEVICE, STATUS }
+    public enum EventLayout { DEFAULT, BATTERY, DEVICE, STATUS, BUDS }
     public EventLayout eventLayout = EventLayout.DEFAULT;
     public int batteryPercent = -1;
     public boolean batteryCharging;
+    /** Optional expanded headphone card. EventLayout.BUDS also uses its first two batteries in the pill. */
+    public HeadphoneCard headphones;
+    public boolean budsIntro;
+
+    public HeadphoneCard.Battery headphoneBattery(int index) {
+        return headphones == null ? HeadphoneCard.UNKNOWN_BATTERY : headphones.battery(index);
+    }
+
+    /** Index of the single reporting earbud in the settled pill, or -1 when there is no single side. */
+    public int budsSingleSide() {
+        return budsIntro ? -1 : budsConnectedSide();
+    }
+
+    /** Index of the only earbud reporting a current battery level, or -1 for a pair or unknown. */
+    public int budsConnectedSide() {
+        if (eventLayout != EventLayout.BUDS) return -1;
+        boolean left = headphoneBattery(0).current();
+        boolean right = headphoneBattery(1).current();
+        if (left == right) return -1;
+        return left ? 0 : 1;
+    }
+
     /** A {@code ChargingState} value while {@link #batteryCharging}: charging, protected or pass-through. */
     public int batteryMode;
     /** Third line of a card (ongoing-activity detail text). */
@@ -324,10 +346,14 @@ public final class IslandItem {
         return false;
     }
 
+    public boolean takesCompactFocus() {
+        return transientPopup || budsIntro;
+    }
+
     /** Short feedback has its own tier: charging, other system feedback, notification peeks, ongoing activities. */
     public int popupPriority() {
         if (incomingCall) return 2;
-        if (!transientPopup) return 0;
+        if (!transientPopup) return budsIntro ? 1 : 0;
         if ("event:charging".equals(key)) return 3;
         return kind == Kind.EVENT ? 2 : 1;
     }
@@ -362,7 +388,7 @@ public final class IslandItem {
 
     /** True when the compact pill would look the same for both items, so it need not animate a swap. */
     public boolean sameCompactLook(IslandItem o) {
-        return o != null && Objects.equals(key, o.key) && trailing == o.trailing && (accent == o.accent || (isMedia && o.isMedia)) && iconIsImage == o.iconIsImage && pulsingDot == o.pulsingDot && pillColor == o.pillColor && customAccent == o.customAccent && hasTeams() == o.hasTeams() && fullWidth == o.fullWidth && voiceRecording == o.voiceRecording && voiceRecordingPaused == o.voiceRecordingPaused;
+        return o != null && Objects.equals(key, o.key) && trailing == o.trailing && (accent == o.accent || (isMedia && o.isMedia)) && iconIsImage == o.iconIsImage && pulsingDot == o.pulsingDot && pillColor == o.pillColor && customAccent == o.customAccent && hasTeams() == o.hasTeams() && fullWidth == o.fullWidth && budsIntro == o.budsIntro && voiceRecording == o.voiceRecording && voiceRecordingPaused == o.voiceRecordingPaused;
     }
 
     @Override

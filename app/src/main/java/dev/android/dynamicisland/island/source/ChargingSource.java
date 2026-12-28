@@ -223,8 +223,14 @@ public final class ChargingSource {
         if (power > 300) power = Double.NaN;
         // held by protection or bypassed, the battery takes (almost) nothing: the level says more than the watts
         boolean resting = chargingState != ChargingState.CHARGING;
-        item.trailingText = Double.isFinite(power) && !resting ? number(power, 0) + "W" : level >= 0 ? percent(level) : null;
-        if (Double.isFinite(power) && level >= 0 && !resting) item.compactLabel = item.trailingText;
+        // Keep one decimal below a watt. If even a tenth would round to zero, show the battery level.
+        double magnitude = Math.abs(power);
+        if (Double.isFinite(power) && magnitude >= 0.05 && !resting) {
+            item.trailingText = number(power, magnitude < 1 ? 1 : 0) + "W";
+            if (level >= 0) item.compactLabel = item.trailingText;
+        } else if (level >= 0) {
+            item.trailingText = percent(level);
+        }
         String live = textLines ? nowLine(power) : text("island_charge_live", value(currentMa, "mA"), value(power, "W"), value(temperature, "°C"));
         item.subtitle = live;
         if (statistics && session != null) {

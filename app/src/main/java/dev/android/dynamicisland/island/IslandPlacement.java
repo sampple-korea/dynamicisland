@@ -363,23 +363,29 @@ final class IslandPlacement {
         }
         boolean tablet = ModuleSettings.isLargeScreen(width, height, density);
         landscapeSuppressed = !tablet && width > height * LANDSCAPE_ASPECT;
-        // the island hugs the camera hole only where it sits on it; moved anywhere else it is a plain pill
+        boolean keepHole = !onHole && ModuleSettings.keepHoleWhenMoved();
         float holeD = 0.0f;
-        if (onHole) {
+        float holeOffsetX = 0.0f;
+        if (onHole || keepHole) {
             switch (ModuleSettings.holeMode()) {
                 case ModuleSettings.HOLE_MANUAL:
                     holeD = ModuleSettings.holeDiameterDp() * density;
+                    if (keepHole) holeOffsetX = holeCenterX - centerX;
                     break;
                 case ModuleSettings.HOLE_NONE:
                     break;
                 default:
-                    holeD = cameraHoleDiameter(centerX);
+                    Rect top = cameraCutout();
+                    if (top != null && (keepHole || Math.abs(top.exactCenterX() - centerX) < density * CUTOUT_CENTER_TOLERANCE_DP)) {
+                        holeD = Math.min(top.width(), top.height()) * CUTOUT_VISIBLE_RATIO;
+                        if (keepHole) holeOffsetX = top.exactCenterX() - centerX;
+                    }
                     break;
             }
         }
         view.setPillSize(ModuleSettings.pillHeightPercent(), ModuleSettings.pillMinWidthDp(), ModuleSettings.pillMaxWidthDp());
         view.setHoleTextPadding(ModuleSettings.holeTextPaddingDp());
-        view.setGeometry(width, centerX, centerY, holeD, tablet);
+        view.setGeometry(width, centerX, centerY, holeD, holeOffsetX, tablet);
         // while the settings page is open the hole set by hand is drawn as a ring, to line it up with the real camera
         boolean marker = manualHole && ModuleSettings.placementPreviewActive();
         view.setHoleMarker(marker ? holeCenterX : -1.0f, holeCenterY, ModuleSettings.holeDiameterDp() * density);
@@ -589,15 +595,10 @@ final class IslandPlacement {
         return statusBarCenterY() + (ModuleSettings.pillYDp() * density);
     }
 
-    /** Diameter of the visible camera hole when it sits at the screen centre, else 0. */
-    private float cameraHoleDiameter(float screenCenterX) {
+    private Rect cameraCutout() {
         DisplayCutout cutout = window.cutout();
         Rect top = cutout == null ? null : cutout.getBoundingRectTop();
-        if (top == null || top.isEmpty()
-                || Math.abs(top.exactCenterX() - screenCenterX) >= density * CUTOUT_CENTER_TOLERANCE_DP) {
-            return 0.0f;
-        }
-        return Math.min(top.width(), top.height()) * CUTOUT_VISIBLE_RATIO;
+        return top == null || top.isEmpty() ? null : top;
     }
 
     /** Vertical centre of the status bar contents (where the camera hole is), in screen pixels. */

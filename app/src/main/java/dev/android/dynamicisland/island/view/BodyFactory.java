@@ -1,6 +1,7 @@
 package dev.android.dynamicisland.island.view;
 
 import dev.android.dynamicisland.island.model.IslandItem;
+import dev.android.dynamicisland.island.view.card.HeadphoneBody;
 import dev.android.dynamicisland.island.view.card.CardBody;
 import dev.android.dynamicisland.island.view.card.LiveBody;
 import dev.android.dynamicisland.island.view.card.MediaBody;
@@ -24,6 +25,10 @@ final class BodyFactory {
      * @param inShade true for cards drawn in the notification shade, which cannot host a RemoteViews layer
      */
     CardBody create(IslandItem it, float width, boolean inShade) {
+        return create(it, width, inShade, null);
+    }
+
+    CardBody create(IslandItem it, float width, boolean inShade, CardBody previous) {
         if (it.isMedia) {
             return new MediaBody(view, it, width);
         }
@@ -45,6 +50,11 @@ final class BodyFactory {
         if (it.actions.isEmpty() && it.remoteView == null) {
             if (it.eventLayout == IslandItem.EventLayout.BATTERY && it.batteryPercent >= 0) {
                 return new dev.android.dynamicisland.island.view.card.BatteryBody(view, it, width);
+            }
+            if (it.headphones != null) {
+                HeadphoneBody prior = previous instanceof HeadphoneBody headphones && headphones.item.key.equals(it.key)
+                        ? headphones : null;
+                return new HeadphoneBody(view, it, width, prior);
             }
             if (it.eventLayout == IslandItem.EventLayout.DEVICE || it.eventLayout == IslandItem.EventLayout.STATUS) {
                 return new dev.android.dynamicisland.island.view.card.EventBody(view, it, width);

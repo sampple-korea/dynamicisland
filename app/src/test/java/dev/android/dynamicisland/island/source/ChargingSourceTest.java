@@ -178,6 +178,22 @@ public class ChargingSourceTest {
         } finally { prefs.edit().clear().apply(); ModuleSettings.configurePreview(prefs); }
     }
 
+    @Test public void compactPowerDoesNotRoundARealChargeOrDischargeDownToZero() {
+        SharedPreferences prefs = ModuleSettings.openStore(RuntimeEnvironment.getApplication());
+        try {
+            IslandItem charging = collect(prefs, false, false, 80_000).get(0);
+            assertEquals("0.3W", charging.trailingText.toString());
+            assertEquals("0.3W", charging.compactLabel.toString());
+
+            IslandItem discharging = collect(prefs, false, true, -80_000).get(0);
+            assertEquals("-0.3W", discharging.trailingText.toString());
+
+            IslandItem tooSmall = collect(prefs, false, false, 5_000).get(0);
+            assertEquals("50%", tooSmall.trailingText.toString());
+            assertNull(tooSmall.compactLabel);
+        } finally { prefs.edit().clear().apply(); ModuleSettings.configurePreview(prefs); }
+    }
+
     private Intent battery(int plug) {
         return new Intent(Intent.ACTION_BATTERY_CHANGED).putExtra(BatteryManager.EXTRA_PLUGGED, plug)
                 .putExtra(BatteryManager.EXTRA_STATUS, BatteryManager.BATTERY_STATUS_CHARGING)

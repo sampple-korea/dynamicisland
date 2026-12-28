@@ -47,7 +47,7 @@ final class ShadeCards {
     private CardBody bodyFor(IslandItem wanted, float w) {
         view.followFont();
         if (body == null || item != wanted || width != w) {
-            body = view.bodies().create(wanted, w, true);
+            body = view.bodies().create(wanted, w, true, body);
             item = wanted;
             width = w;
         }

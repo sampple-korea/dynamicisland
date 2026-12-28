@@ -431,6 +431,12 @@
     <string name="island_sound_mode">소리 모드</string>
     <string name="island_bluetooth_device">블루투스 기기</string>
     <string name="island_connected">연결됨</string>
+    <string name="island_buds_battery">왼쪽 %1$s · 오른쪽 %2$s\n케이스 %3$s</string>
+    <string name="island_buds_last_seen">%1$s (마지막 확인)</string>
+    <string name="island_buds_noise_cancellation">노이즈 캔슬링</string>
+    <string name="island_buds_transparency">주변 소리 듣기</string>
+    <string name="island_buds_noise_unavailable">소음 제어를 사용할 수 없음</string>
+    <string name="island_buds_noise_failed">소음 제어를 변경할 수 없음</string>
     <string name="island_sharing_screen">화면 공유 중</string>
     <string name="island_casting_screen">화면 전송 중</string>
     <string name="island_more_apps">" 외 %1$d개"</string>
@@ -793,4 +799,6 @@
     <string name="search_terms_screen_recording">화면 녹화 녹화기 캡처 타이머 중지 칩 끄기 해제</string>
     <string name="setting_peek_pull_buttons">아래로 당겨 버튼 보기</string>
     <string name="setting_peek_pull_buttons_desc">알림 카드를 버튼 없이 엽니다. 카드를 아래로 당기면 버튼을 보여 줍니다.</string>
+    <string name="pos_keep_cutout">카메라 구멍 자리 비워 두기</string>
+    <string name="pos_keep_cutout_sum">아일랜드를 옮겨도 아이콘과 글자가 카메라에 가리지 않게 합니다.</string>
 </resources>

@@ -169,6 +169,7 @@ final class SettingsSearchCatalog {
         add(Route.POSITION,R.string.pos_shift_x,0,R.string.search_terms_position,0);
         if(PositionScreen.offersFoldable(context,ModuleSettings.openStore(context)))add(Route.POSITION,R.string.setting_separate_unfolded,R.string.setting_separate_unfolded_desc,R.string.search_terms_unfolded,0,R.string.fold_shared,R.string.fold_separate);
         add(Route.POSITION,R.string.pos_shift_y,0,R.string.search_terms_position,0);
+        add(Route.POSITION,R.string.pos_keep_cutout,R.string.pos_keep_cutout_sum,R.string.search_terms_camera,0);
         add(Route.POSITION,R.string.size_height,R.string.size_note,R.string.search_terms_shape,0);
         add(Route.POSITION,R.string.size_min,0,R.string.search_terms_shape,0);
         add(Route.POSITION,R.string.size_max,0,R.string.search_terms_shape,0);
