@@ -48,8 +48,11 @@ public final class PeekSource {
     };
     private IslandItem current;
 
+    private final AppLook look;
+
     public PeekSource(Context ctx, Handler main, Runnable onChange) {
         this.ctx = ctx;
+        look = new AppLook(ctx);
         this.main = main;
         this.onChange = onChange;
     }
@@ -209,6 +212,27 @@ public final class PeekSource {
             return null;
         }
         return otpItem(sbn, otp, ModuleSettings.otpAutoCopy());
+    }
+
+    /** The card {@link #prepareMessage} built last, until its banner is taken. */
+    private Notification preparedFor;
+    private IslandItem prepared;
+
+    /** Builds the message card to know whether there is one, and keeps it for {@link #takeMessage}. */
+    public IslandItem prepareMessage(StatusBarNotification sbn) {
+        if (preparedFor != sbn.getNotification()) {
+            prepared = buildMessage(sbn);
+            preparedFor = sbn.getNotification();
+        }
+        return prepared;
+    }
+
+    /** The message card to show: the prepared one when it is for this very notification. */
+    public IslandItem takeMessage(StatusBarNotification sbn) {
+        IslandItem item = preparedFor == sbn.getNotification() ? prepared : buildMessage(sbn);
+        preparedFor = null;
+        prepared = null;
+        return item;
     }
 
     /** The ordinary message card. */
@@ -405,20 +429,11 @@ public final class PeekSource {
     }
 
     private Drawable appIcon(String pkg) {
-        try {
-            return ctx.getPackageManager().getApplicationIcon(pkg);
-        } catch (Throwable t) {
-            return null;
-        }
+        return look.icon(pkg);
     }
 
     private String label(String pkg) {
-        try {
-            PackageManager pm = ctx.getPackageManager();
-            return String.valueOf(pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)));
-        } catch (Throwable t) {
-            return pkg;
-        }
+        return look.label(pkg);
     }
 
     /** The module has no string resources inside System UI, so pick the language here. */

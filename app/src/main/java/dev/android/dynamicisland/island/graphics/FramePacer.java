@@ -4,6 +4,9 @@ package dev.android.dynamicisland.island.graphics;
 public final class FramePacer {
     private static final long INTERACTIVE_NS = 1_000_000_000L / 60;
     private static final long CONTINUOUS_NS = 1_000_000_000L / 30;
+    /** Ambient motion (waveform, glow, pulsing icons) lasts for minutes: it never needs a 120 Hz display's full rate.
+     *  Just under a 60 Hz frame, so that a 60 Hz display draws every one. */
+    private static final long AMBIENT_NS = 1_000_000_000L / 65;
     /** Vsync timestamps can differ by a few microseconds between refresh cycles. */
     private static final long TOLERANCE_NS = 100_000;
     private long lastRendered;
@@ -24,6 +27,7 @@ public final class FramePacer {
     public void reset() { lastRendered = 0; }
 
     private static long interval(boolean limited, boolean interactive) {
-        return limited ? (interactive ? INTERACTIVE_NS : CONTINUOUS_NS) : 0;
+        if (interactive) return limited ? INTERACTIVE_NS : 0;
+        return limited ? CONTINUOUS_NS : AMBIENT_NS;
     }
 }

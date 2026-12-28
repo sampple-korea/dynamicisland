@@ -32,8 +32,6 @@ final class MediaRowBackground {
     private static final Map<Object, Boolean> APPLIED = new WeakHashMap<>();
     /** Rows that currently show our player, with the player view. */
     private static final Map<Object, WeakReference<View>> MEDIA_ROWS = new WeakHashMap<>();
-    /** The notification whose background colour is being decided, see {@link BlurBackgroundHook}. */
-    private static final ThreadLocal<Object> BLUR_NOTIFICATION = new ThreadLocal<>();
     private static int driftLogs;
 
     private WeakReference<View> trackedRow;
@@ -46,11 +44,24 @@ final class MediaRowBackground {
      * media notification, and a blurred background even though the stock media look has none.
      */
     static void install(ClassLoader cl) {
+        onFirstPlayer = () -> hook(cl);
+    }
+
+    /** Called before the first player is taken over: the list asks these methods for every row on every shade frame. */
+    static void needed() {
+        if (onFirstPlayer == null) return;
+        Runnable hook = onFirstPlayer;
+        onFirstPlayer = null;
+        hook.run();
+    }
+
+    private static Runnable onFirstPlayer;
+
+    private static void hook(ClassLoader cl) {
         Refl.hookAll(cl, ACTIVATABLE_ROW, "initBackground", SafeHook.after("media background rebuilt", p -> recordApplied(p.thisObject)));
         Refl.hookAll(cl, ACTIVATABLE_ROW, "applyGradientBackground", SafeHook.before("media notification accent", MediaRowBackground::dropAccentGradient));
         Refl.hookAll(cl, ACTIVATABLE_ROW, "isMediaNotification", SafeHook.before("media native background", MediaRowBackground::denyMediaLook));
         Refl.hookAll(cl, ACTIVATABLE_ROW, "isBlurBackground", new BlurBackgroundHook());
-        Refl.hookAll(Notification.class, "isColorized", SafeHook.before("media blur color eligibility", MediaRowBackground::denyColorizedForBlur));
     }
 
     /** True when the notification row shows our player right now. */
@@ -160,20 +171,14 @@ final class MediaRowBackground {
         }
     }
 
-    /** Before {@code Notification.isColorized}: answers false for the notification set by {@link BlurBackgroundHook}. */
-    private static void denyColorizedForBlur(XC_MethodHook.MethodHookParam p) {
-        if (p.thisObject == BLUR_NOTIFICATION.get()) {
-            p.setResult(false);
-        }
-    }
-
     /**
-     * Wraps {@code ActivatableNotificationView.isBlurBackground}: remembers which notification belongs
-     * to the row being asked, so {@code Notification.isColorized} can answer "not colorized" for it
-     * (a colorized notification would not get the blur background our player needs).
+     * Wraps {@code ActivatableNotificationView.isBlurBackground}: a colorized notification would not get the blur
+     * background our player needs, so its flag is off while the row is asked. (Hooking {@code Notification.isColorized}
+     * instead costs frames: the list asks it thousands of times while the shade moves.)
      */
-    private static final class BlurBackgroundHook extends SafeHook {
-        private final ArrayDeque<Optional<Object>> outer = new ArrayDeque<>();
+    static final class BlurBackgroundHook extends SafeHook {
+        /** For each call in progress, the notification whose flag is off. */
+        private final ArrayDeque<Optional<Notification>> outer = new ArrayDeque<>();
 
         BlurBackgroundHook() {
             super("media native blur");
@@ -181,24 +186,30 @@ final class MediaRowBackground {
 
         @Override
         protected void before(XC_MethodHook.MethodHookParam p) {
-            outer.push(Optional.ofNullable(BLUR_NOTIFICATION.get()));
-            if (isActive(p.thisObject)) {
-                Object sbn = Refl.call(Refl.get(p.thisObject, "mEntryAdapter"), "getSbn");
-                BLUR_NOTIFICATION.set(Refl.call(sbn, "getNotification"));
-            } else {
-                // a "no blur" answer clears the row's blur on the spot: remember that it needs rebuilding
-                recordStockLook(p.thisObject);
+            Notification plain = null;
+            try {
+                if (isActive(p.thisObject)) {
+                    Object n = Refl.call(Refl.call(Refl.get(p.thisObject, "mEntryAdapter"), "getSbn"), "getNotification");
+                    if (n instanceof Notification) plain = clearColorized((Notification) n);
+                } else {
+                    // a "no blur" answer clears the row's blur on the spot: remember that it needs rebuilding
+                    recordStockLook(p.thisObject);
+                }
+            } finally {
+                outer.push(Optional.ofNullable(plain));
             }
         }
 
         @Override
         protected void after(XC_MethodHook.MethodHookParam p) {
-            Optional<Object> previous = outer.pop();
-            if (previous.isPresent()) {
-                BLUR_NOTIFICATION.set(previous.get());
-            } else {
-                BLUR_NOTIFICATION.remove();
-            }
+            outer.pop().ifPresent(n -> n.extras.putBoolean(Notification.EXTRA_COLORIZED, true));
         }
+    }
+
+    /** Turns the notification's colorized flag off; returns it when the flag was on and has to be put back. */
+    static Notification clearColorized(Notification n) {
+        if (n.extras == null || !n.extras.getBoolean(Notification.EXTRA_COLORIZED)) return null;
+        n.extras.putBoolean(Notification.EXTRA_COLORIZED, false);
+        return n;
     }
 }

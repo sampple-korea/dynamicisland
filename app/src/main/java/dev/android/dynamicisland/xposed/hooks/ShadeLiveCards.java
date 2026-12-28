@@ -40,6 +40,12 @@ public final class ShadeLiveCards {
     private ShadeLiveCards() {
     }
 
+    /**
+     * Hooks {@code getMinHeight}, which the list asks thousands of times while the shade moves: passing through a hook
+     * that often costs frames, so it is only there once a row has a card.
+     */
+    private static Runnable onFirstCard;
+
     static void install(ClassLoader cl) {
         try {
             Class<?> rowClass = Refl.findClass(ROW_PACKAGE + "ExpandableNotificationRow", cl);
@@ -52,11 +58,12 @@ public final class ShadeLiveCards {
                 return;
             }
             int measure = ContentMeasureHooks.add(cl, new MeasureHook());
-            int minHeight = Refl.hookAll(cl, CONTENT_VIEW, "getMinHeight",
-                    SafeHook.after("shade card min height", ShadeLiveCards::reportCardHeightAsMinHeight));
-            if (measure == 0 || minHeight == 0) {
+            Class<?> content = Refl.findClass(CONTENT_VIEW, cl);
+            if (measure == 0 || content == null || java.util.Arrays.stream(content.getDeclaredMethods()).noneMatch(m -> m.getName().equals("getMinHeight"))) {
                 return;
             }
+            onFirstCard = () -> Refl.hookAll(cl, CONTENT_VIEW, "getMinHeight",
+                    SafeHook.after("shade card min height", ShadeLiveCards::reportCardHeightAsMinHeight));
             Refl.hookAll(cl, ROW_PACKAGE + "wrapper.NotificationViewWrapper", "needsInversion",
                     SafeHook.before("shade card colors", ShadeLiveCards::neverInvertCard));
             Refl.hookAll(cl, CONTENT_BINDER + "$AsyncInflationTask", "onAsyncInflationFinished",
@@ -215,6 +222,11 @@ public final class ShadeLiveCards {
             previous.restore();
         }
         if (!show) return;
+        if (onFirstCard != null) {
+            Runnable hook = onFirstCard;
+            onFirstCard = null;
+            hook.run();
+        }
         ViewGroup group = (ViewGroup) layout;
         for (int i = group.getChildCount() - 1; i >= 0; i--) {
             View child = group.getChildAt(i);

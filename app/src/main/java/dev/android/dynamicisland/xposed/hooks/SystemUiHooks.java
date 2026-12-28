@@ -405,7 +405,10 @@ public final class SystemUiHooks {
     /** Optional callbacks only: no new binder listener, polling loop, or mandatory OEM symbol. */
     private static void hookForegroundTaskChanges(ClassLoader cl) {
         int attached = 0;
-        XC_MethodHook hook = SafeHook.after("foreground task change", p -> refresh());
+        XC_MethodHook hook = SafeHook.after("foreground task change", p -> {
+            IslandController island = IslandController.get();
+            if (island != null) island.onForegroundTaskChange();
+        });
         for (String name : new String[]{
                 "com.android.systemui.shared.system.TaskStackChangeListeners$Impl",
                 "com.android.wm.shell.common.TaskStackListenerImpl"}) {

@@ -92,6 +92,10 @@ public final class RuleSource {
         }));
     }
 
+    /** What the rules {@link #readWith} found in each notification. */
+    private final Map<Notification, List<Hit>> read = new java.util.WeakHashMap<>();
+    private RuleDictionary readWith;
+
     /** Called every time the notification list was rebuilt. */
     public void update(List<StatusBarNotification> snapshot) {
         lastSnapshot = snapshot;
@@ -255,7 +259,12 @@ public final class RuleSource {
         if ((n.flags & Notification.FLAG_GROUP_SUMMARY) != 0 || hasOwnProgress(n.extras) || isMediaOrCall(n) || isMailOrSocial(n)) {
             return null;
         }
-        List<Hit> found = hits(pkg.toLowerCase(Locale.ROOT), NotificationText.joined(n), rules);
+        if (rules != readWith) {
+            read.clear();
+            readWith = rules;
+        }
+        // the list is rebuilt far more often than a notification changes, and an update brings a new Notification
+        List<Hit> found = read.computeIfAbsent(n, key -> hits(pkg.toLowerCase(Locale.ROOT), NotificationText.joined(key), rules));
         return found.isEmpty() ? null : card(sbn, n, found.get(0), rules, locale);
     }
 

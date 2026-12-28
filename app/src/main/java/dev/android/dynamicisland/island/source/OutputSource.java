@@ -50,8 +50,15 @@ public final class OutputSource {
     private final Handler main;
     private final Runnable onChanged;
     private final Supplier<Output> probe;
+    private static final java.util.concurrent.Executor WORKER = java.util.concurrent.Executors.newSingleThreadExecutor(task -> {
+        Thread thread = new Thread(task, "island-output");
+        thread.setDaemon(true);
+        return thread;
+    });
     private Output cached;
     private long cachedAt = -MAX_AGE_MS;
+    private boolean loading;
+    private int changes;
 
     OutputSource(Context ctx, Handler main, Runnable onChanged) {
         this(ctx, main, onChanged, null);
@@ -110,24 +117,48 @@ public final class OutputSource {
 
     private void invalidate() {
         cachedAt = -MAX_AGE_MS;
+        changes++;
         onChanged.run();
     }
 
-    /** The active non-default output, or null for the phone's own speaker / when unknown. */
+    /**
+     * The active non-default output, or null for the phone's own speaker / when unknown. Called while drawing, so the
+     * system is asked on another thread: until it answers this is the last known output.
+     */
     Output current() {
-        long now = SystemClock.uptimeMillis();
-        if (now - cachedAt < MAX_AGE_MS) {
-            return cached;
+        if (SystemClock.uptimeMillis() - cachedAt >= MAX_AGE_MS) {
+            if (probe != null) {
+                cached = query();
+                cachedAt = SystemClock.uptimeMillis();
+            } else if (!loading) {
+                loading = true;
+                int asked = changes;
+                WORKER.execute(() -> {
+                    Output out = query();
+                    main.post(() -> loaded(out, asked));
+                });
+            }
         }
-        Output out = null;
+        return cached;
+    }
+
+    private void loaded(Output out, int asked) {
+        loading = false;
+        boolean changed = out == null || cached == null ? out != cached
+                : !java.util.Objects.equals(out.name, cached.name) || out.icon != cached.icon || out.battery != cached.battery;
+        cached = out;
+        boolean outdated = asked != changes; // something changed while the system was asked: ask again
+        cachedAt = outdated ? -MAX_AGE_MS : SystemClock.uptimeMillis();
+        if (changed || outdated) onChanged.run();
+    }
+
+    private Output query() {
         try {
-            out = probe != null ? probe.get() : lookup();
+            return probe != null ? probe.get() : lookup();
         } catch (Throwable t) {
             XLog.once("OutputSource.lookup", t);
+            return null;
         }
-        cached = out;
-        cachedAt = now;
-        return out;
     }
 
     private Output lookup() {

@@ -223,6 +223,9 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
     }
 
     /** Schedules one list rebuild on the main thread; many requests in a row cost a single refresh. Any thread. */
+    private static final long TASK_CHANGE_MS = 120;
+    private final java.util.concurrent.atomic.AtomicBoolean taskRefreshPosted = new java.util.concurrent.atomic.AtomicBoolean();
+
     public void requestRefresh() {
         if (Looper.myLooper() != main.getLooper()) {
             main.post(this::requestRefresh);
@@ -230,6 +233,17 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
             refreshPosted = true;
             main.post(refreshRunnable);
         }
+    }
+
+    /** One app switch reports several task changes: they share one refresh, after the busiest moment of the switch. */
+    public void onForegroundTaskChange() {
+        sources.foregroundChanged();
+        if (!taskRefreshPosted.compareAndSet(false, true)) return;
+        main.postDelayed(() -> {
+            taskRefreshPosted.set(false);
+            sources.foregroundChanged();
+            requestRefresh();
+        }, TASK_CHANGE_MS);
     }
 
     public void onStatusBarViewAttached(View statusBar) {

@@ -47,7 +47,27 @@ final class ForegroundApp {
         }
     }
 
+    /** How long an answer is reused while the system reports task changes; the query waits for system_server. */
+    private static final long REUSE_MS = 1_000;
+    private volatile boolean changesReported;
+    private volatile State last;
+    private long lastAt;
+
+    /** The system reported a task change: the next read asks again. */
+    void invalidate() {
+        changesReported = true;
+        last = null;
+    }
+
     State read() {
+        long now = android.os.SystemClock.uptimeMillis();
+        State known = last;
+        if (known != null && changesReported && now - lastAt < REUSE_MS) return known;
+        lastAt = now;
+        return last = query();
+    }
+
+    private State query() {
         List<Task> tasks;
         try {
             tasks = taskQuery.get();

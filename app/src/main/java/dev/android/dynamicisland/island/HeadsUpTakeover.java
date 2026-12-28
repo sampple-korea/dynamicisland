@@ -159,7 +159,7 @@ final class HeadsUpTakeover {
                 reject("banner of " + sbn.getPackageName() + ": " + (view.isExpanded() ? "a card is open" : "the notification settings are off"));
                 return false;
             }
-            IslandItem message = sources.peeks.buildMessage(sbn);
+            IslandItem message = sources.peeks.takeMessage(sbn);
             boolean taken = message != null && show(sbn, message);
             note("banner of " + sbn.getPackageName() + (taken ? " taken by the island" : " left to the stock banner: no card could be built or opened"));
             return taken;
@@ -192,7 +192,7 @@ final class HeadsUpTakeover {
             if (!(ModuleSettings.headsUpIsland() || ModuleSettings.allNotifications())) return false;
             // the island takes a banner the system makes; All notifications also shows the quieter ones by itself
             if (!ModuleSettings.allNotifications() && !systemMakesBanner(importance)) return false;
-            return sources.peeks.buildMessage(sbn) != null;
+            return sources.peeks.prepareMessage(sbn) != null;
         } catch (Throwable t) {
             XLog.once("IslandController.claims", t);
             return false;

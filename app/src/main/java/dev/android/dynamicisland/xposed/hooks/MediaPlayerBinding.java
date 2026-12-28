@@ -137,7 +137,7 @@ final class MediaPlayerBinding {
 
     /** Draws the card scaled down to fit the player's height, centred horizontally and vertically. */
     void draw(View player, Canvas canvas, IslandItem item) {
-        framePacer.allow(false, false, System.nanoTime());
+        framePacer.allow(false, true, System.nanoTime());
         float cardHeight = renderer.shadeCardHeight(item, player.getWidth());
         scale = Math.min(1.0f, player.getHeight() / Math.max(1.0f, cardHeight));
         if (scale <= 0.0f) {
@@ -196,8 +196,11 @@ final class MediaPlayerBinding {
      */
     private void scheduleRedraw(View player, IslandItem item) {
         if (refresh == null) {
+            // weak: this binding is a value of a map keyed weakly by the player, which a strong reference would keep for good
+            WeakReference<View> weak = new WeakReference<>(player);
             refresh = () -> {
-                if (player.isAttachedToWindow() && player.isShown() && player.getWindowVisibility() == View.VISIBLE) player.invalidate();
+                View view = weak.get();
+                if (view != null && view.isAttachedToWindow() && view.isShown() && view.getWindowVisibility() == View.VISIBLE) view.invalidate();
             };
         }
         player.removeCallbacks(refresh);

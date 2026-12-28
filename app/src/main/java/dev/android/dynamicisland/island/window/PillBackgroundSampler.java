@@ -38,6 +38,8 @@ public final class PillBackgroundSampler {
     private final Handler main = new dev.android.dynamicisland.xposed.GuardedHandler(Looper.getMainLooper());
     private final Rect bounds = new Rect();
     private final Rect registeredBounds = new Rect();
+    private static final long SETTLE_MS = 150;
+    private final Runnable settle = this::refresh;
     private final Point displaySize = new Point();
     private Backend backend;
     private SurfaceControl ownedStopLayer;
@@ -67,6 +69,16 @@ public final class PillBackgroundSampler {
         onMain(() -> {
             if (destroyed) return;
             this.enabled = enabled && !copy.isEmpty() && copy.left >= 0 && copy.top >= 0;
+            if (this.enabled && registered && !registeredBounds.equals(copy)) {
+                // the pill is changing size: a new region means a new system listener, so wait until it rests
+                if (!bounds.equals(copy)) {
+                    main.removeCallbacks(settle);
+                    main.postDelayed(settle, SETTLE_MS);
+                }
+                bounds.set(copy);
+                return;
+            }
+            main.removeCallbacks(settle);
             bounds.set(copy);
             refresh();
         });

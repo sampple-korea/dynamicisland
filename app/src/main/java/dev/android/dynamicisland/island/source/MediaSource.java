@@ -639,10 +639,18 @@ public final class MediaSource {
         public void onPlaybackStateChanged(PlaybackState newState) {
             blockedByRecording();
             boolean wasPlaying = isPlaying();
+            PlaybackState before = state;
             state = newState;
             allowFreshPlayback();
             if (wasPlaying || isPlaying()) {
                 lastActive = SystemClock.uptimeMillis();
+            }
+            if (card != null && !recorded && !playbackPending && wasPlaying && isPlaying() && onlyTimePassed(before, newState)) {
+                // some players report their position every second: the card just takes it
+                card.mediaPosition = newState.getPosition();
+                card.mediaPositionUpdateTime = newState.getLastPositionUpdateTime();
+                card.postTime = lastActive;
+                return;
             }
             card = null;
             onChange.run();
@@ -836,5 +844,22 @@ public final class MediaSource {
                 }
             }
         }
+    }
+
+    /** Whether the later state differs from the earlier one only by the playing time between them (no seek). */
+    static boolean onlyTimePassed(PlaybackState before, PlaybackState after) {
+        if (before == null || after == null || before.getState() != after.getState() || before.getActions() != after.getActions()
+                || before.getPlaybackSpeed() != after.getPlaybackSpeed()) return false;
+        long expected = before.getPosition()
+                + (long) ((after.getLastPositionUpdateTime() - before.getLastPositionUpdateTime()) * before.getPlaybackSpeed());
+        if (Math.abs(after.getPosition() - expected) > 1_000) return false;
+        List<PlaybackState.CustomAction> old = before.getCustomActions(), now = after.getCustomActions();
+        if (old.size() != now.size()) return false;
+        for (int i = 0; i < now.size(); i++) {
+            PlaybackState.CustomAction a = old.get(i), b = now.get(i);
+            if (!a.getAction().equals(b.getAction()) || a.getIcon() != b.getIcon() || !String.valueOf(a.getName()).equals(String.valueOf(b.getName()))
+                    || b.getExtras() != null && !b.getExtras().isEmpty()) return false; // extras cannot be compared
+        }
+        return true;
     }
 }
