@@ -147,6 +147,7 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
 
     private final AutoOpenCards autoOpenCards = new AutoOpenCards();
     private final ScoreOpens scoreOpens = new ScoreOpens();
+    private final PlanOpens planOpens = new PlanOpens();
     /** Prepared for review only: deliberately has no preference key or settings control. */
     private static final boolean ENABLE_SOURCE_PEEKS = false;
     private final SourcePeekRequests sourcePeekRequests = ENABLE_SOURCE_PEEKS ? new SourcePeekRequests() : null;
@@ -675,6 +676,14 @@ public final class IslandController implements IslandHost, IslandWindow.Listener
                 // a match whose card is open already shows the new score there
                 if (view.isShowingCard(scored)) scoreOpens.opened(scored);
                 else if (!view.isExpanded() && view.canPeek() && view.peek(scored, ScoreOpens.SHOW_MS)) scoreOpens.opened(scored);
+            }
+            IslandItem planned = planOpens.next(shape.shown, gathered.foreground, now);
+            if (planned != null) {
+                if (view.isShowingCard(planned)) planOpens.opened(planned);
+                else if (!view.isExpanded() && view.canPeek() && view.peek(planned, ModuleSettings.autoOpenMs())) {
+                    planOpens.opened(planned);
+                    XLog.event("plan card opened, in front: " + gathered.foreground);
+                }
             }
             logItemChanges(shape);
             Diagnostics.fact("islands", shape.shown.size() + " shown, " + shape.bubbled.size() + " minimized");

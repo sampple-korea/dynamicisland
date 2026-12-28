@@ -68,12 +68,17 @@ public final class IslandItem {
     public EventLayout eventLayout = EventLayout.DEFAULT;
     public int batteryPercent = -1;
     public boolean batteryCharging;
+    /** The Claude and ChatGPT card: before every other card, charging included, or after them. */
+    public boolean assistantFirst = true;
+
     /** A {@code ChargingState} value while {@link #batteryCharging}: charging, protected or pass-through. */
     public int batteryMode;
     /** Third line of a card (ongoing-activity detail text). */
     public CharSequence detail;
     /** Accessibility/long description; replaces the secondary line when present (OngoingActivityData.mDescription). */
     public CharSequence description;
+    /** An assistant's plan; replaces the text of the card when present. */
+    public Plan plan;
     /** Bounded layout hint for module-owned multi-line cards; ordinary notifications keep three lines. */
     public int descriptionMaxLines = 3;
     /** Text shown at the trailing edge of the compact pill / card, see {@link Trailing#TEXT}. */
@@ -327,6 +332,7 @@ public final class IslandItem {
     /** Short feedback has its own tier: charging, other system feedback, notification peeks, ongoing activities. */
     public int popupPriority() {
         if (incomingCall) return 2;
+        if (key != null && key.startsWith("event:assistant")) return assistantFirst ? 4 : -1;
         if (!transientPopup) return 0;
         if ("event:charging".equals(key)) return 3;
         return kind == Kind.EVENT ? 2 : 1;

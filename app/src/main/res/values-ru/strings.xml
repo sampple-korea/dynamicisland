@@ -793,4 +793,13 @@
     <string name="search_terms_screen_recording">запись экрана запись рекордер захват таймер остановить чип выключить отключить</string>
     <string name="setting_peek_pull_buttons">Кнопки по свайпу вниз</string>
     <string name="setting_peek_pull_buttons_desc">Карточки уведомлений открываются без кнопок. Потяните карточку вниз, чтобы их показать.</string>
+    <string name="island_assistant_working">Работает…</string>
+    <string name="island_assistant_thinking">Думает…</string>
+    <string name="island_assistant_done">Готово</string>
+    <string name="island_assistant_answer">Ответить в Claude</string>
+    <string name="setting_assistant_card">Claude и ChatGPT</string>
+    <string name="setting_assistant_card_desc">Показывать карточку, пока приложение Claude или ChatGPT отвечает. Добавьте оба приложения в область действия модуля в LSPosed.</string>
+    <string name="island_assistant_searching">Поиск в интернете</string>
+    <string name="setting_assistant_first">Сначала карточка ассистента</string>
+    <string name="setting_assistant_first_desc">Карточка Claude и ChatGPT идёт перед остальными, включая зарядку. Если выключено — после них.</string>
 </resources>

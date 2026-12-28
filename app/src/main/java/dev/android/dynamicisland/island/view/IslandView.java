@@ -1160,7 +1160,9 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
 
     /** An animated pictogram (battery, ringer, camera ...) is still playing, so frames must keep coming. */
     private static boolean iconPlaying(IslandItem item) {
-        return (item.icon instanceof GlyphIcon && ((GlyphIcon) item.icon).animating())
+        return (item.icon instanceof dev.android.dynamicisland.island.graphics.FixedColourIcon
+                && ((dev.android.dynamicisland.island.graphics.FixedColourIcon) item.icon).animating())
+                || (item.icon instanceof GlyphIcon && ((GlyphIcon) item.icon).animating())
                 || (item.mediaOutputIcon instanceof GlyphIcon && ((GlyphIcon) item.mediaOutputIcon).animating())
                 || (item.trailing == IslandItem.Trailing.ICON && item.trailingIcon instanceof GlyphIcon
                         && ((GlyphIcon) item.trailingIcon).animating());

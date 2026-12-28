@@ -125,6 +125,8 @@ final class SettingsSearchCatalog {
         add(Route.EVENTS,R.string.setting_headset_stay,R.string.setting_headset_stay_desc,R.string.search_terms_bluetooth,R.string.setting_event_headset);
         add(Route.EVENTS,R.string.setting_event_toggles,R.string.setting_event_toggles_desc,0,0);
         add(Route.EVENTS,R.string.setting_hotspot_card,R.string.setting_hotspot_card_desc,R.string.search_terms_hotspot,0);
+        add(Route.EVENTS,R.string.setting_assistant_card,R.string.setting_assistant_card_desc,0,0);
+        add(Route.EVENTS,R.string.setting_assistant_first,R.string.setting_assistant_first_desc,0,R.string.setting_assistant_card);
         add(Route.EVENTS,R.string.setting_unlock_notice,R.string.setting_unlock_notice_desc,R.string.search_terms_unlock,0,R.string.unlock_notice_off,R.string.unlock_notice_words,R.string.unlock_notice_icons);
         add(Route.EVENTS,R.string.setting_torch_pill,R.string.setting_torch_pill_desc,R.string.search_terms_torch,0);
         add(Route.APPEARANCE,R.string.torch_style,R.string.torch_style_desc,R.string.search_terms_torch,0,

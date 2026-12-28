@@ -10,6 +10,7 @@ import dev.android.dynamicisland.island.source.IncomingCallSource;
 import dev.android.dynamicisland.island.source.WhatsAppCallClock;
 import dev.android.dynamicisland.island.source.CastSource;
 import dev.android.dynamicisland.island.source.EventSource;
+import dev.android.dynamicisland.island.source.AssistantSource;
 import dev.android.dynamicisland.island.source.ChargingSource;
 import dev.android.dynamicisland.island.source.HeadsetSource;
 import dev.android.dynamicisland.island.source.HotspotSource;
@@ -41,6 +42,8 @@ final class IslandSources {
     static final class Gathered {
         final List<IslandItem> items = new ArrayList<>();
         IslandItem glowSession;
+        /** The app in front, or null. */
+        String foreground;
         /** Keys of items a source left out because their app is in the foreground. */
         final Set<String> hiddenByForeground = new HashSet<>();
         /** Packages whose chips the launcher should animate into the island. */
@@ -59,6 +62,7 @@ final class IslandSources {
     final ChargingSource charging;
     final HeadsetSource headset;
     final HotspotSource hotspot;
+    final AssistantSource assistant;
     final UnlockSource unlock;
     final TorchSource torch;
     final PrivacySource privacy;
@@ -84,6 +88,7 @@ final class IslandSources {
         charging = new ChargingSource(ctx, main, onChange);
         headset = new HeadsetSource(ctx, main, onChange);
         hotspot = new HotspotSource(ctx, main, onChange);
+        assistant = new AssistantSource(ctx, main, onChange);
         unlock = new UnlockSource(ctx, main, onChange);
         torch = new TorchSource(ctx, main, onChange);
         privacy = new PrivacySource(ctx, main, onChange);
@@ -120,6 +125,7 @@ final class IslandSources {
         guarded("charging settings", charging::syncSettings);
         guarded("headset settings", headset::syncSettings);
         guarded("hotspot settings", hotspot::syncSettings);
+        guarded("assistant settings", assistant::syncSettings);
     }
 
     /** Cheap vendor-cache query for ordinary banner scans; gather resolves the actual task once per pass. */
@@ -132,6 +138,7 @@ final class IslandSources {
         List<IslandItem> items = out.items;
         ForegroundApp.State state = foregroundApp.read();
         final String foreground = state.packageName;
+        out.foreground = foreground;
         try {
             oa.collect(items, out.hiddenByForeground, out.packages, foreground, state.confirmed);
         } catch (Throwable t) {
@@ -148,6 +155,7 @@ final class IslandSources {
         guarded("charging info", () -> charging.collect(items));
         guarded("headset", () -> headset.collect(items));
         guarded("hotspot", () -> hotspot.collect(items));
+        guarded("assistant", () -> assistant.collect(items));
         guarded("unlock notice", () -> unlock.collect(items));
         // the wide charging popup comes first even with the details card on, and the card follows it; with Samsung's
         // own effect shown the card replaces the popup, as before

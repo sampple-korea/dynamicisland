@@ -386,6 +386,15 @@
     <string name="island_power_saving">Power saving</string>
     <string name="island_flashlight">Flashlight</string>
     <string name="island_hotspot">Hotspot</string>
+    <string name="island_assistant_working">Working…</string>
+    <string name="island_assistant_thinking">Thinking…</string>
+    <string name="island_assistant_done">Done</string>
+    <string name="island_assistant_answer">Answer in Claude</string>
+    <string name="setting_assistant_card">Claude and ChatGPT</string>
+    <string name="setting_assistant_card_desc">Show a card while the Claude or ChatGPT app is answering. Add both apps to the module scope in LSPosed.</string>
+    <string name="island_assistant_searching">Searching the web</string>
+    <string name="setting_assistant_first">Assistant card first</string>
+    <string name="setting_assistant_first_desc">The Claude and ChatGPT card comes before other cards, charging included. When off, it comes after them.</string>
     <string name="island_hotspot_devices">Devices: %1$d</string>
     <string name="island_unlocked_fingerprint">Unlocked with fingerprint</string>
     <string name="island_unlocked_face">Unlocked with face</string>
