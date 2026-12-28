@@ -104,10 +104,19 @@ public class FullscreenVisibilityTest {
         assertFalse("shown in landscape", view.isSuppressedNow());
         placement.setStatusBarWindowState(2);
         assertFalse("shown in a landscape full-screen game", view.isSuppressedNow());
+        ReflectionHelpers.callInstanceMethod(activity, "behaviorPage");
+        chooseLandscape(activity, 3); // show at the top with the status bar
+        ModuleSettings.configurePreview(prefs);
+        placement.updateGeometry();
+        placement.updateSuppression();
+        assertTrue("this choice hides it while an app hides the status bar", view.isSuppressedNow());
+        placement.setStatusBarWindowState(0);
+        assertFalse("back with the status bar", view.isSuppressedNow());
         placement.setBarState(1);
         assertTrue("still hidden on the lock screen", view.isSuppressedNow());
         placement.setBarState(0);
 
+        placement.setStatusBarWindowState(2);
         RuntimeEnvironment.setQualifiers("w360dp-h800dp-port-mdpi");
         placement.updateGeometry();
         assertTrue("portrait full screen still follows its own option", view.isSuppressedNow());

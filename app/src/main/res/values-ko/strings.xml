@@ -569,6 +569,8 @@
     <string name="landscape_hidden">숨기기</string>
     <string name="landscape_top">위쪽에 표시</string>
     <string name="landscape_camera">옆 카메라 자리에 표시</string>
+    <string name="landscape_status_bar">상태 표시줄이 보일 때만 위쪽에 표시</string>
+    <string name="landscape_status_bar_desc">가로 모드에서 상태 표시줄이 보이는 동안에만 위쪽에 아일랜드를 표시합니다. 게임·동영상 같은 전체 화면 앱에서는 숨기고, 상태 표시줄이 다시 보이면 나타납니다.</string>
     <string name="setting_charging_info">충전 상세 카드</string>
     <string name="setting_charging_info_desc">충전기를 연결한 동안 배터리 전류·추정 전력·온도를 계속 표시합니다.</string>
     <string name="setting_charging_stats">충전 통계</string>

@@ -305,7 +305,7 @@ final class IslandPlacement {
         boolean locked = barState == BAR_STATE_KEYGUARD || barState == BAR_STATE_SHADE_LOCKED;
         boolean landscapeShown = ModuleSettings.showInLandscape();
         boolean fullscreen = statusBarWindowState != 0
-                && !(portrait ? ModuleSettings.showInFullscreen() : landscapeShown);
+                && !(portrait ? ModuleSettings.showInFullscreen() : landscapeShown && !ModuleSettings.landscapeWithStatusBar());
         boolean suppressed = ((locked || dozing) && !(sleeping && sleepExitVisible))
                 || (fullscreen && !(sleeping && sleepExitVisible)) || (landscapeSuppressed && !landscapeShown) || revealPending;
         if (suppressed != lastSuppressed) {

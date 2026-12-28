@@ -557,6 +557,8 @@
     <string name="landscape_hidden">Gizle</string>
     <string name="landscape_top">Üstte göster</string>
     <string name="landscape_camera">Yandaki kamerada göster</string>
+    <string name="landscape_status_bar">Durum çubuğuyla birlikte üstte göster</string>
+    <string name="landscape_status_bar_desc">Yatay modda ada yalnızca durum çubuğu görünürken üstte gösterilir. Oyun ve video gibi tam ekran uygulamalarda gizlenir, durum çubuğu geri gelince yeniden görünür.</string>
     <string name="setting_charging_info">Ayrıntılı şarj kartı</string>
     <string name="setting_charging_info_desc">Şarja bağlıyken pil akımını, tahmini gücü ve sıcaklığı gösterir.</string>
     <string name="setting_charging_stats">Şarj istatistikleri</string>
