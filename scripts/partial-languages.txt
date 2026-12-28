@@ -5,7 +5,8 @@
 # Every other check still applies to it: unknown keys, empty values and format placeholders that do not match
 # English are errors. Remove the line when the translation is complete, and the check will then require every string.
 #
-# This also lists the community translations (tr, pt-BR): the maintainers do not translate new strings into them, so
+# This also lists the community translations (tr, pt-BR, it): the maintainers do not translate new strings into them, so
 # a string they lack is shown in English until a contributor adds it.
+it
 pt-BR
 tr

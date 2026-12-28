@@ -68,7 +68,7 @@ class TranslationChecks(unittest.TestCase):
             module.PARTIAL.parent.mkdir(parents=True)
             # the repository's own unfinished languages are left out: this test builds its own
             for path in original.glob('values*/strings.xml'):
-                if path.parent.name in ('values-pt-rBR', 'values-tr'):
+                if path.parent.name in ('values-pt-rBR', 'values-tr', 'values-it'):
                     continue
                 target = module.RES / path.relative_to(original)
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -77,7 +77,7 @@ class TranslationChecks(unittest.TestCase):
             config.parent.mkdir(parents=True)
             tree = ET.parse(original / 'xml/locales_config.xml')
             for locale in list(tree.getroot()):
-                if locale.get(module.ANDROID + 'name') in ('pt-BR', 'tr'):
+                if locale.get(module.ANDROID + 'name') in ('pt-BR', 'tr', 'it'):
                     tree.getroot().remove(locale)
             tree.write(config, encoding='utf-8')
             quiet = (contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()))
