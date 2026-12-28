@@ -793,4 +793,13 @@
     <string name="search_terms_screen_recording">화면 녹화 녹화기 캡처 타이머 중지 칩 끄기 해제</string>
     <string name="setting_peek_pull_buttons">아래로 당겨 버튼 보기</string>
     <string name="setting_peek_pull_buttons_desc">알림 카드를 버튼 없이 엽니다. 카드를 아래로 당기면 버튼을 보여 줍니다.</string>
+    <string name="island_assistant_working">작업 중…</string>
+    <string name="island_assistant_thinking">생각 중…</string>
+    <string name="island_assistant_done">완료</string>
+    <string name="island_assistant_answer">Claude에서 답하기</string>
+    <string name="setting_assistant_card">Claude 및 ChatGPT</string>
+    <string name="setting_assistant_card_desc">Claude 또는 ChatGPT 앱이 답변하는 동안 카드를 표시합니다. LSPosed에서 두 앱을 모듈 범위에 추가하세요.</string>
+    <string name="island_assistant_searching">웹 검색 중</string>
+    <string name="setting_assistant_first">어시스턴트 카드 먼저</string>
+    <string name="setting_assistant_first_desc">Claude 및 ChatGPT 카드를 충전을 포함한 다른 카드보다 먼저 표시합니다. 끄면 다른 카드 뒤에 표시합니다.</string>
 </resources>

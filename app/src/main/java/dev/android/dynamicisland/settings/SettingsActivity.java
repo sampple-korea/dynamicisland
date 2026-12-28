@@ -606,6 +606,9 @@ public final class SettingsActivity extends Activity {
         device = ui.card(page);
         toggle(device, R.string.setting_event_toggles, R.string.setting_event_toggles_desc, ModuleSettings.KEY_EVENT_TOGGLES, true);
         toggle(device, R.string.setting_hotspot_card, R.string.setting_hotspot_card_desc, ModuleSettings.KEY_HOTSPOT_CARD, false);
+        Switch assistant = toggle(device, R.string.setting_assistant_card, R.string.setting_assistant_card_desc, ModuleSettings.KEY_ASSISTANT_CARD, false);
+        Switch assistantFirst = toggle(device, R.string.setting_assistant_first, R.string.setting_assistant_first_desc, ModuleSettings.KEY_ASSISTANT_FIRST, true);
+        dependent(assistant, OneUi.rowOf(assistantFirst));
         choice(device, R.string.setting_unlock_notice, new int[]{R.string.unlock_notice_off, R.string.unlock_notice_words, R.string.unlock_notice_icons},
                 !flag(ModuleSettings.KEY_UNLOCK_NOTICE, false) ? 0 : flag(ModuleSettings.KEY_UNLOCK_ICON_ONLY, false) ? 2 : 1,
                 selected -> prefs.edit().putBoolean(ModuleSettings.KEY_UNLOCK_NOTICE, selected > 0)

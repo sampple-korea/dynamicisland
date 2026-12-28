@@ -793,4 +793,13 @@
     <string name="search_terms_screen_recording">画面録画 録画 レコーダー キャプチャ タイマー 停止 チップ オフ 無効</string>
     <string name="setting_peek_pull_buttons">下に引いてボタンを表示</string>
     <string name="setting_peek_pull_buttons_desc">通知カードをボタンなしで開きます。カードを下に引くとボタンを表示します。</string>
+    <string name="island_assistant_working">作業中…</string>
+    <string name="island_assistant_thinking">考え中…</string>
+    <string name="island_assistant_done">完了</string>
+    <string name="island_assistant_answer">Claudeで回答</string>
+    <string name="setting_assistant_card">ClaudeとChatGPT</string>
+    <string name="setting_assistant_card_desc">ClaudeまたはChatGPTアプリの回答中にカードを表示します。LSPosedで両方のアプリをモジュールのスコープに追加してください。</string>
+    <string name="island_assistant_searching">ウェブを検索中</string>
+    <string name="setting_assistant_first">アシスタントカードを優先</string>
+    <string name="setting_assistant_first_desc">ClaudeとChatGPTのカードを、充電を含む他のカードより先に表示します。オフにすると後に表示します。</string>
 </resources>

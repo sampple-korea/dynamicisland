@@ -793,4 +793,13 @@
     <string name="search_terms_screen_recording">屏幕录制 录屏 录制 截取 计时 停止 胶囊 关闭 禁用</string>
     <string name="setting_peek_pull_buttons">下拉显示按钮</string>
     <string name="setting_peek_pull_buttons_desc">通知卡片打开时不显示按钮。向下拉动卡片即可显示。</string>
+    <string name="island_assistant_working">处理中…</string>
+    <string name="island_assistant_thinking">思考中…</string>
+    <string name="island_assistant_done">已完成</string>
+    <string name="island_assistant_answer">在 Claude 中回答</string>
+    <string name="setting_assistant_card">Claude 和 ChatGPT</string>
+    <string name="setting_assistant_card_desc">Claude 或 ChatGPT 应用回答时显示卡片。请在 LSPosed 中将这两个应用加入模块作用域。</string>
+    <string name="island_assistant_searching">正在搜索网页</string>
+    <string name="setting_assistant_first">优先显示助手卡片</string>
+    <string name="setting_assistant_first_desc">Claude 和 ChatGPT 卡片排在其他卡片（包括充电）之前。关闭后排在其后。</string>
 </resources>

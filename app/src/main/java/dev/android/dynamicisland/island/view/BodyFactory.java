@@ -46,6 +46,7 @@ final class BodyFactory {
             if (it.eventLayout == IslandItem.EventLayout.BATTERY && it.batteryPercent >= 0) {
                 return new dev.android.dynamicisland.island.view.card.BatteryBody(view, it, width);
             }
+            if (it.plan != null) return new dev.android.dynamicisland.island.view.card.PlanBody(view, it, width);
             if (it.eventLayout == IslandItem.EventLayout.DEVICE || it.eventLayout == IslandItem.EventLayout.STATUS) {
                 return new dev.android.dynamicisland.island.view.card.EventBody(view, it, width);
             }

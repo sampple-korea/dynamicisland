@@ -2,5 +2,7 @@
 <resources>
     <array name="xposed_scope">
         <item>com.android.systemui</item>
+        <item>com.anthropic.claude</item>
+        <item>com.openai.chatgpt</item>
     </array>
 </resources>

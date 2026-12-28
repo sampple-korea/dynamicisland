@@ -39,6 +39,8 @@ public final class ModuleSettings {
     public static final String KEY_EVENT_HEADSET = "event_headset";
     public static final String KEY_HEADSET_STAY = "headset_card_stay";
     public static final String KEY_HOTSPOT_CARD = "hotspot_card";
+    public static final String KEY_ASSISTANT_CARD = "assistant_card";
+    public static final String KEY_ASSISTANT_FIRST = "assistant_first";
     public static final String KEY_UNLOCK_NOTICE = "unlock_notice";
     /** The unlock pill shows the method glyph and an opening padlock, without words. */
     public static final String KEY_UNLOCK_ICON_ONLY = "unlock_icon_only";
@@ -230,6 +232,8 @@ public final class ModuleSettings {
     private static volatile boolean eventHeadset;
     private static volatile boolean headsetStay;
     private static volatile boolean hotspotCard;
+    private static volatile boolean assistantCard;
+    private static volatile boolean assistantFirst = true;
     private static volatile boolean unlockNotice;
     private static volatile boolean unlockIconOnly;
     private static volatile boolean peekProgress;
@@ -957,6 +961,9 @@ public final class ModuleSettings {
     public static boolean eventHeadset() { ensureStarted(); return eventHeadset; }
     /** The headset card stays while a wired/USB headset is plugged in (needs the headset events). */
     public static boolean hotspotCard() { ensureStarted(); return hotspotCard; }
+    /** Card while the Claude or ChatGPT app is answering (needs those apps in the module scope). */
+    public static boolean assistantCard() { ensureStarted(); return assistantCard; }
+    public static boolean assistantFirst() { ensureStarted(); return assistantFirst; }
     public static boolean unlockNotice() { ensureStarted(); return unlockNotice; }
     public static boolean unlockIconOnly() { ensureStarted(); return unlockIconOnly; }
     /** A notification card shows the notification's own progress bar. */
@@ -988,6 +995,8 @@ public final class ModuleSettings {
         eventHeadset = source.getBoolean(KEY_EVENT_HEADSET, false);
         headsetStay = source.getBoolean(KEY_HEADSET_STAY, false);
         hotspotCard = source.getBoolean(KEY_HOTSPOT_CARD, false);
+        assistantCard = source.getBoolean(KEY_ASSISTANT_CARD, false);
+        assistantFirst = source.getBoolean(KEY_ASSISTANT_FIRST, true);
         unlockNotice = source.getBoolean(KEY_UNLOCK_NOTICE, false);
         unlockIconOnly = source.getBoolean(KEY_UNLOCK_ICON_ONLY, false);
         peekProgress = source.getBoolean(KEY_PEEK_PROGRESS, false);
@@ -1036,7 +1045,7 @@ public final class ModuleSettings {
     private static String switchSignature() {
         return "" + ambientGlow + glowAlbum + glowFollowTheme + glowStrength + "/motion=" + glowMotion + "/musicOnly=" + glowMusicOnly + "/" + glowColour + lowPerformance + "/light=" + stillMusic + staticWaveform + limitFrameRate + stillIcons + foregroundNotifications + autoOpenCards + autoOpenS + "/score=" + openOnScore + "/stockRows=" + stockNotifications + experimentalRecovery + compactEventIcons + hideBatteryIcon + accentCustom + accentColor + "/system=" + accentSystem + systemAccent + eventCharging + eventRinger + eventBluetooth + eventToggles + torchPill + "/torchStyle=" + torchStyle + headsUpIsland + allNotifications + silentNotificationCards + systemPopupStyle + progressNotifications + hideProgressOriginals
                 + smartRules + privacyIndicator + privacyLocation + privacyInApp + otpCard + otpAutoCopy + thirdPartyCalls + "/incomingCalls=" + incomingCallCards + "/screenRecording=" + screenRecordingCard + visualizer + colorIcons + shadeMedia + cardHeader
-                + "/devices=" + chargingInfo + "/" + chargingStats + "/" + eventHeadset + "/" + headsetStay + "/hotspot=" + hotspotCard + "/unlock=" + unlockNotice + "/" + unlockIconOnly + "/peekProgress=" + peekProgress + "/peekPullButtons=" + peekPullButtons + "/progressForeground=" + progressForeground + "/progressAny=" + progressAny + "/stockCharging=" + stockChargingAnimation + "/" + chargingPercentInRing + "/recordingInput=" + concurrentRecordingInput
+                + "/devices=" + chargingInfo + "/" + chargingStats + "/" + eventHeadset + "/" + headsetStay + "/hotspot=" + hotspotCard + "/assistant=" + assistantCard + "/" + assistantFirst + "/unlock=" + unlockNotice + "/" + unlockIconOnly + "/peekProgress=" + peekProgress + "/peekPullButtons=" + peekPullButtons + "/progressForeground=" + progressForeground + "/progressAny=" + progressAny + "/stockCharging=" + stockChargingAnimation + "/" + chargingPercentInRing + "/recordingInput=" + concurrentRecordingInput
                 + "/alwaysVisible=" + alwaysVisible + "/notch=" + notchStyle + "/popup=" + popupSeconds + "/chargingText=" + chargingText + "/swipeUpHides=" + swipeUpHides + "/swipeDownOpens=" + swipeDownOpens + "/iMotion=" + iMode + "/material=" + materialStyle + "/roundness=" + customCardRoundness + "/" + cardCornerRadiusDp + "/outline=" + pillOutlineMode + "/blur=" + transitionBlurMode + "/" + appFilter.onlyListed() + appFilter.size();
     }
 
