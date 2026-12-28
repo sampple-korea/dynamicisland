@@ -569,6 +569,8 @@
     <string name="landscape_hidden">隐藏</string>
     <string name="landscape_top">在顶部显示</string>
     <string name="landscape_camera">在侧边摄像头处显示</string>
+    <string name="landscape_status_bar">仅在状态栏可见时在顶部显示</string>
+    <string name="landscape_status_bar_desc">横屏时，仅在状态栏可见时在顶部显示灵动岛。在游戏、视频等全屏应用中会隐藏，状态栏重新出现时恢复显示。</string>
     <string name="setting_charging_info">充电详情卡片</string>
     <string name="setting_charging_info_desc">连接充电器时持续显示电池电流、估算功率和温度。</string>
     <string name="setting_charging_stats">充电统计</string>

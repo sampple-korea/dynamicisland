@@ -478,11 +478,15 @@ public final class SettingsActivity extends Activity {
                 ModuleSettings.KEY_SWIPE_DOWN_OPENS, true);
         toggle(visibility, R.string.show_in_fullscreen, R.string.show_in_fullscreen_desc,
                 ModuleSettings.KEY_SHOW_IN_FULLSCREEN, false);
-        int landscape = !flag(ModuleSettings.KEY_SHOW_IN_LANDSCAPE, false) ? 0 : flag(ModuleSettings.KEY_LANDSCAPE_AT_CAMERA, false) ? 2 : 1;
-        choice(visibility, R.string.show_in_landscape, new int[]{R.string.landscape_hidden, R.string.landscape_top, R.string.landscape_camera},
+        int landscape = !flag(ModuleSettings.KEY_SHOW_IN_LANDSCAPE, false) ? 0 : flag(ModuleSettings.KEY_LANDSCAPE_AT_CAMERA, false) ? 2
+                : flag(ModuleSettings.KEY_LANDSCAPE_WITH_STATUS_BAR, false) ? 3 : 1;
+        choice(visibility, R.string.show_in_landscape, new int[]{R.string.landscape_hidden, R.string.landscape_top, R.string.landscape_camera,
+                        R.string.landscape_status_bar},
                 landscape, selected -> prefs.edit().putBoolean(ModuleSettings.KEY_SHOW_IN_LANDSCAPE, selected > 0)
-                        .putBoolean(ModuleSettings.KEY_LANDSCAPE_AT_CAMERA, selected == 2).apply());
-        ui.note(page, getString(landscape == 2 ? R.string.setting_landscape_at_camera_desc : R.string.show_in_landscape_desc));
+                        .putBoolean(ModuleSettings.KEY_LANDSCAPE_AT_CAMERA, selected == 2)
+                        .putBoolean(ModuleSettings.KEY_LANDSCAPE_WITH_STATUS_BAR, selected == 3).apply());
+        ui.note(page, getString(landscape == 2 ? R.string.setting_landscape_at_camera_desc
+                : landscape == 3 ? R.string.landscape_status_bar_desc : R.string.show_in_landscape_desc));
         boolean still = flag(ModuleSettings.KEY_LOW_PERFORMANCE, false) || flag(ModuleSettings.KEY_STATIC_WAVEFORM, false);
         LinearLayout motion = ui.card(page);
         toggle(motion, R.string.setting_haptics, R.string.setting_haptics_desc, ModuleSettings.KEY_HAPTICS, true);

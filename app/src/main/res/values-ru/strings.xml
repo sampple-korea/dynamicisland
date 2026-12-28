@@ -569,6 +569,8 @@
     <string name="landscape_hidden">Скрывать</string>
     <string name="landscape_top">Показывать сверху</string>
     <string name="landscape_camera">Показывать у камеры сбоку</string>
+    <string name="landscape_status_bar">Показывать сверху вместе со строкой состояния</string>
+    <string name="landscape_status_bar_desc">В альбомном режиме остров виден сверху, только пока видна строка состояния. В полноэкранных приложениях, например в играх и видео, он скрывается и появляется снова вместе со строкой состояния.</string>
     <string name="setting_charging_info">Подробная карточка зарядки</string>
     <string name="setting_charging_info_desc">Ток батареи, расчётная мощность и температура при зарядке.</string>
     <string name="setting_charging_stats">Статистика зарядки</string>

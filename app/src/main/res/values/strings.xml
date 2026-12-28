@@ -578,6 +578,8 @@
     <string name="landscape_hidden">Hide</string>
     <string name="landscape_top">Show at the top</string>
     <string name="landscape_camera">Show at the camera on the side</string>
+    <string name="landscape_status_bar">Show at the top with the status bar</string>
+    <string name="landscape_status_bar_desc">In landscape the island shows at the top only while the status bar is visible. It hides in full-screen apps such as games and videos, and comes back when the status bar does.</string>
     <string name="setting_charging_info">Live charging card</string>
     <string name="setting_charging_info_desc">Battery current, estimated power and temperature while plugged in.</string>
     <string name="setting_charging_stats">Charging statistics</string>

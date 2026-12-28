@@ -569,6 +569,8 @@
     <string name="landscape_hidden">非表示</string>
     <string name="landscape_top">上部に表示</string>
     <string name="landscape_camera">横のカメラの位置に表示</string>
+    <string name="landscape_status_bar">ステータスバーの表示中だけ上部に表示</string>
+    <string name="landscape_status_bar_desc">横向きでは、ステータスバーが見えている間だけ上部にアイランドを表示します。ゲームや動画などの全画面アプリでは隠れ、ステータスバーが戻ると再び現れます。</string>
     <string name="setting_charging_info">充電詳細カード</string>
     <string name="setting_charging_info_desc">充電中のバッテリー電流・推定電力・温度を表示します。</string>
     <string name="setting_charging_stats">充電統計</string>
