@@ -184,6 +184,8 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
     }
 
     private final FramePacer framePacer = new FramePacer();
+    /** The last frame found nothing moving but the waveform, the glow or an icon, which can do with fewer frames. */
+    private boolean ambientOnly;
     private final dev.android.dynamicisland.island.graphics.FrameStats frameStats = new dev.android.dynamicisland.island.graphics.FrameStats();
     private boolean frameRateBoosted;
     private TorchBeamVisual torchBeamVisual;
@@ -263,7 +265,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
     void scheduleFrame() {
         if (!frameScheduled && !renderingPaused) {
             frameScheduled = true;
-            long delay = framePacer.delayMillis(ModuleSettings.limitFrameRate(), interactiveMotion(), System.nanoTime());
+            long delay = framePacer.delayMillis(ModuleSettings.limitFrameRate(), fullRate(), System.nanoTime());
             choreographer.postFrameCallbackDelayed(this, delay);
         }
     }
@@ -280,6 +282,11 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
             if (c.leaving || t < c.startAt || c.iMode && !c.cx.isAtRest() || !c.cy.isAtRest() || !c.w.isAtRest() || !c.h.isAtRest() || !c.dx.isAtRest()) return true;
         }
         return false;
+    }
+
+    /** Without the user's frame limit only a purely ambient loop is slowed down: the last frame of a transition is not. */
+    private boolean fullRate() {
+        return interactiveMotion() || !ambientOnly && !ModuleSettings.limitFrameRate();
     }
 
     /** Wake an input-driven frame even if a slower ambient callback was already queued. */
@@ -1002,7 +1009,7 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
     public void doFrame(long frameTimeNanos) {
         frameScheduled = false;
         if (renderingPaused) return;
-        if (!framePacer.allow(ModuleSettings.limitFrameRate(), interactiveMotion(), frameTimeNanos)) {
+        if (!framePacer.allow(ModuleSettings.limitFrameRate(), fullRate(), frameTimeNanos)) {
             scheduleFrame();
             return;
         }
@@ -1082,7 +1089,9 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
         active |= scene.mainOut != null || scene.bubbleOut != null;
         active |= scene.mainIn != null && !scene.mainIn.settled(t);
         active |= scene.bubbleIn != null && !scene.bubbleIn.settled(t);
-        active |= hasContinuousMotion(dt);
+        boolean ambient = hasContinuousMotion(dt);
+        ambientOnly = ambient && !active;
+        active |= ambient;
         if (scene.sleeping && isFullyHidden()) director.finishSleeping();
         stackPainter.placeBlurs();
         remote.sync();
@@ -1138,8 +1147,9 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
         for (int i = 0, n = scene.cards.size(); i < n; i++) {
             Card c = scene.cards.get(i);
             need |= c.item.pulsingDot || c.item.progressIndeterminate || runningStopwatch(c.item) || iconPlaying(c.item)
+                    || (c.item.mediaOutputIcon instanceof GlyphIcon && ((GlyphIcon) c.item.mediaOutputIcon).animating()) // only cards draw it
                     || c.body.animating(now())
-                    || c.material.animating(now()) || (scene.mode == Mode.EXPANDED && c.item.isMedia && !ModuleSettings.stillMusicEffects());
+                    || c.material.animating(now()) || (scene.mode == Mode.EXPANDED && shadeMediaAnimating(c.item));
         }
         if(scene.iMode!=null) {
             waveItem=null;
@@ -1161,7 +1171,6 @@ public final class IslandView extends View implements Choreographer.FrameCallbac
     /** An animated pictogram (battery, ringer, camera ...) is still playing, so frames must keep coming. */
     private static boolean iconPlaying(IslandItem item) {
         return (item.icon instanceof GlyphIcon && ((GlyphIcon) item.icon).animating())
-                || (item.mediaOutputIcon instanceof GlyphIcon && ((GlyphIcon) item.mediaOutputIcon).animating())
                 || (item.trailing == IslandItem.Trailing.ICON && item.trailingIcon instanceof GlyphIcon
                         && ((GlyphIcon) item.trailingIcon).animating());
     }

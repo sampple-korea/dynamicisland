@@ -111,6 +111,7 @@ public final class ShadeMediaPlayer {
         }
         ViewGroup player = (ViewGroup) root;
         if (!PLAYERS.containsKey(player)) {
+            MediaRowBackground.needed();
             Class<?> cls = player.getClass();
             hookPlayerMethod(cls, "dispatchDraw", true);
             hookPlayerMethod(cls, "dispatchTouchEvent", false);

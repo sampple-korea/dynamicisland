@@ -7,9 +7,12 @@ import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /** The readable text of a notification, gathered the same way for every detector. */
 public final class NotificationText {
+    private static final Pattern SPACES = Pattern.compile("\\s+");
+
     private NotificationText() {
     }
 
@@ -62,14 +65,14 @@ public final class NotificationText {
 
     /** The visible texts joined into one line, the way people read the notification. */
     public static String joined(Notification n) {
-        return String.join(" ", parts(n)).replaceAll("\\s+", " ").trim();
+        return SPACES.matcher(String.join(" ", parts(n))).replaceAll(" ").trim();
     }
 
     private static void add(Set<String> out, CharSequence value) {
         if (value == null) {
             return;
         }
-        String s = value.toString().replaceAll("\\s+", " ").trim();
+        String s = SPACES.matcher(value).replaceAll(" ").trim();
         if (!s.isEmpty()) {
             out.add(s);
         }

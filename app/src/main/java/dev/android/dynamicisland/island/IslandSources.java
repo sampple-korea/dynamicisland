@@ -127,6 +127,10 @@ final class IslandSources {
         return oa.foregroundPackage();
     }
 
+    void foregroundChanged() {
+        foregroundApp.invalidate();
+    }
+
     Gathered gather() {
         Gathered out = new Gathered();
         List<IslandItem> items = out.items;

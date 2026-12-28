@@ -171,7 +171,7 @@ final class LiveCardView extends FrameLayout {
 
     @Override
     protected void onDraw(Canvas canvas) {
-        framePacer.allow(false, false, System.nanoTime());
+        framePacer.allow(false, true, System.nanoTime());
         try {
             MaterialFrame frame=ShadeMaterialBackdrop.frame(this);
             materialLocal.set(0,0,getWidth(),getHeight());
