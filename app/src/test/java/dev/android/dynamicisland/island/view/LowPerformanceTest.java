@@ -109,6 +109,22 @@ public class LowPerformanceTest {
         assertEquals(View.REQUESTED_FRAME_RATE_CATEGORY_DEFAULT,view.getRequestedFrameRate(),0f);
     }
 
+    @Test public void anIslandHiddenByAFullScreenAppDrawsNothingWhenItsItemsChange() {
+        IslandView view=view(music());settle(view);
+        org.robolectric.shadows.ShadowView shadow=org.robolectric.Shadows.shadowOf(view);
+        IslandItem changed=music();changed.title="Shown";
+        shadow.clearWasInvalidated();view.setItems(List.of(changed));settle(view);
+        assertTrue("shown: a change is drawn",shadow.wasInvalidated());
+
+        view.setSuppressed(true);settle(view);assertTrue(view.isFullyHidden());
+        changed=music();changed.title="Hidden";
+        shadow.clearWasInvalidated();view.setItems(List.of(changed));settle(view);
+        assertFalse("hidden: nothing to draw",shadow.wasInvalidated());
+
+        view.setSuppressed(false);settle(view);assertFalse(view.isFullyHidden());
+        assertTrue("shown again: drawn",shadow.wasInvalidated());
+    }
+
     @Test public void stillIconsStopTheirAnimationOnTheirOwn() {
         dev.android.dynamicisland.island.graphics.GlyphIcon icon=dev.android.dynamicisland.island.graphics.GlyphIcon.of(dev.android.dynamicisland.island.graphics.GlyphIcon.Kind.BELL);
         lighter("stillIcons",true);
